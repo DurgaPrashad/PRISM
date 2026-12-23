@@ -1,5 +1,7 @@
 # Reference analysis
 
+Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).
+
 Papers and official repositories were read before implementation. No reference source code is copied into PRISM.
 
 ## Comparison

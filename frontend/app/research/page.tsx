@@ -5,13 +5,13 @@ const H = ({ children }: { children: string }) => <h2 className="mb-3 mt-12 text
 export default function Research() {
   const m = r.macros as Record<string, string | number>;
   return (
-    <Page title="Research and methodology" lead="Explainable vision transformer-based human activity understanding and generalized procedural error detection.">
+    <Page title="Research and methodology" lead="Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).">
       <p className="mt-5"><a className="font-medium text-steel underline" href="/PRISM_Research_Paper.pdf">Full paper (PDF)</a> &nbsp; <a className="font-medium text-steel underline" href="/PRISM_Presentation.pdf">10-slide explanation (PDF)</a></p>
       <H>Architecture</H>
       <img src="/figures/architecture.svg" alt="PRISM architecture" className="w-full rounded-lg border border-line bg-white p-4" />
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <Card title="How a step is judged"><img src="/figures/error_score.svg" alt="Three error terms are calibrated, summed and compared with a conformal limit" className="w-full" /></Card>
-        <Card title="How order is checked"><img src="/figures/reasoning.svg" alt="Task graph and four example sequences: correct, out of order, missing, repeated" className="w-full" /></Card>
+        <Card title="How order is checked"><img src="/figures/reasoning.svg" alt="Task graph and four example sequences: correct, out of order, omitted, repeated" className="w-full" /></Card>
       </div>
       <H>Data and protocol</H>
       <p className="max-w-3xl">87 recordings ({m.Frames} frames at one frame every 2 seconds) of five CaptainCook4D recipes: Microwave Egg Sandwich, Breakfast Burritos, Cucumber Raita, Ramen and Spiced Hot Chocolate. Training uses correct videos only, in {m.NFold} folds with separate calibration videos. Error recordings are split into 15 for choosing settings and 33 for testing. Numbers are means over the folds.</p>
@@ -26,7 +26,7 @@ export default function Research() {
       <ul className="max-w-3xl list-disc space-y-2 pl-5">
         <li>Order knowledge does most of the work. With known steps, order errors are separated with {m.DetOrder}% AUROC, but execution errors only with {m.DetExec}%.</li>
         <li>End to end, with predicted steps, frame-level AUROC falls to {m.EAUC}%. Step recognition is the bottleneck, as PREGO also reported.</li>
-        <li>With perfect step recognition on all 24 recipes, the graph rules find missing steps with {m.SymOm}% F1 and order errors with {m.SymLate}% F1.</li>
+        <li>With perfect step recognition on all 24 recipes, the graph rules find omitted steps with {m.SymOm}% F1 and order errors with {m.SymLate}% F1.</li>
       </ul>
     </Page>
   );

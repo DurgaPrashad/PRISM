@@ -1,12 +1,14 @@
 # API
 
+Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).
+
 Base URL `http://localhost:8000`. Interactive version at `/docs`.
 
 | Method and path | Purpose |
 |---|---|
 | `GET /health` | Status, whether the head is loaded and the encoder downloaded |
 | `GET /procedures` | The five recipes, their steps and prerequisites |
-| `GET /config` | Score weights, alarm limit, decoder costs, upload limit |
+| `GET /config` | ViT backbone, score weights, alarm limit, decoder costs, upload limit |
 | `POST /analyze` | Form fields `file` (MP4, MOV, WebM, MKV, AVI) and optional `task`. Returns `202` with a job id. Without `task` the activity is recognized first, which is unreliable |
 | `GET /jobs/{id}` | `queued`, `running` (with `frames`), `done` (with `result`) or `failed` (with `error`) |
 
@@ -28,5 +30,7 @@ Errors: `413` too large, `415` wrong type, `422` empty file or unknown procedure
 ```
 `start` and `end` are frame indices. Multiply by `dt` for seconds. The numbers above only show the format.
 
+`category` is `Acceptable`, `Out of order`, `Repeated step` or `Wrong action`. Omitted steps are listed in `missing`.
+
 ## Settings
-`PRISM_MAX_MB` (300), `PRISM_CORS` (`http://localhost:3000`), `PRISM_ENCODER` (path of the encoder file). See `.env.example`.
+`PRISM_MAX_MB` (300), `PRISM_CORS` (`http://localhost:3000`), `PRISM_BACKBONE` (`dinov2-small`), `PRISM_ENCODER` (path of the ViT weights). See `.env.example`.

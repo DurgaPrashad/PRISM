@@ -1,2 +1,2 @@
-"""PRISM: Procedural Recognition and Intelligent Step Monitoring."""
-__version__ = "1.0.0"
+"""PRISM: intelligent human activity understanding and procedural error detection using Vision Transformers (ViT)."""
+__version__ = "1.1.0"

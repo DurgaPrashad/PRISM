@@ -1,6 +1,8 @@
 # Model card
 
-**Model.** DINOv2 ViT-S/14 (frozen, int8, Apache-2.0, [Xenova/dinov2-small](https://huggingface.co/Xenova/dinov2-small)) followed by the PRISM temporal head (this repository, 477,815 parameters, int8, {{SizeHead}} MB).
+Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).
+
+**Model.** Vision Transformer DINOv2 ViT-S/14 (frozen, int8, Apache-2.0, [Xenova/dinov2-small](https://huggingface.co/Xenova/dinov2-small)) followed by the PRISM temporal head (this repository, 477,815 parameters, int8, {{SizeHead}} MB).
 
 **Input.** One RGB frame every 2 s, stretched to 224 x 224. **Output.** Activity, step and next-step probabilities, step segments, error score, category, reason.
 

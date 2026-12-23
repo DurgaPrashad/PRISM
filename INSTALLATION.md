@@ -1,5 +1,7 @@
 # Installation
 
+Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).
+
 Needs Node.js 20 or newer for the website, Python 3.10 or newer for the API. No GPU.
 
 ## Website
@@ -19,6 +21,11 @@ pip install -r requirements.txt
 uvicorn backend.app:app --port 8000
 ```
 The first analysis downloads the vision transformer (24 MB) to `models/dinov2_small_int8.onnx`.
+
+## One video from the command line
+```bash
+python scripts/infer_video.py --sample
+```
 
 ## Training
 ```bash

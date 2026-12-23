@@ -1,6 +1,6 @@
-"""Stream CaptainCook4D 360p videos, encode one frame every 2 s with DINOv2-small, keep only features.
+"""Stream CaptainCook4D 360p videos, encode them with a Vision Transformer, keep only the embeddings.
 
-python scripts/extract_features.py OUT_DIR [workers]
+python scripts/extract_features.py OUT_DIR [workers] [backbone]     backbone: dinov2-small, timesformer or videomae
 Videos are deleted after encoding. About 20 minutes on 4 vCPU for the five recipes.
 """
 import os
@@ -14,6 +14,7 @@ import numpy as np
 
 sys.path.insert(0, ".")
 from prism.data import Corpus
+from prism.backbones import build_backbone
 from prism.engine import Engine
 
 URL = "https://huggingface.co/datasets/SabrianLinnn/captain_cook_4d/resolve/main/resolution_360p/{}_360p.mp4"
@@ -23,12 +24,7 @@ E = None
 
 def init():
     global E
-    E = Engine.__new__(Engine)
-    import onnxruntime as ort
-    from pathlib import Path
-    E._ort, E._opt, E.enc, E.encoder_path = ort, ort.SessionOptions(), None, Path("models/dinov2_small_int8.onnx")
-    E._opt.intra_op_num_threads = 1
-    E.load_encoder()
+    E = build_backbone(sys.argv[3] if len(sys.argv) > 3 else "dinov2-small", threads=1).load()
 
 
 def run(k):
@@ -38,12 +34,12 @@ def run(k):
     with tempfile.NamedTemporaryFile(suffix=".mp4") as f:
         urllib.request.urlretrieve(URL.format(k), f.name)
         F, B = [], []
-        for x in Engine.frames(f.name, 1e9):
+        for x in Engine.frames(f.name, E.clip_len, 1e9):
             B.append(x)
             if len(B) == 16:
-                F.append(E.encode(B)[0]); B = []
+                F.append(E.encode(np.stack(B))[0]); B = []
         if B:
-            F.append(E.encode(B)[0])
+            F.append(E.encode(np.stack(B))[0])
     np.save(out, np.concatenate(F).astype(np.float16))
     print(k, round(time.time() - t), "s", flush=True)
 

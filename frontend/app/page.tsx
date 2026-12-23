@@ -3,9 +3,9 @@ import { Btn, REPO } from "@/lib/site";
 import results from "@/public/data/results.json";
 
 const CAP = [
-  ["Recognizes the activity and each step", "A DINOv2 vision transformer reads one frame every two seconds. A causal temporal transformer turns those frames into steps, using only the past."],
+  ["Understands the activity with a ViT", "A DINOv2 Vision Transformer reads one frame every two seconds. A causal temporal transformer turns those frames into steps, using only the past."],
   ["Knows what should come next", "The recipe's task graph and a next-step predictor give the expected action at every moment."],
-  ["Finds four kinds of mistake", "Steps that are missing, repeated, out of order, or done differently from normal executions."],
+  ["Detects procedural errors", "Omitted steps, out-of-order steps, repeated steps, and wrong actions that do not look or fit like a normal execution."],
   ["Says why", "Every flag names the expected step, the broken prerequisite, the three score terms and the image regions involved."],
 ];
 export default function Home() {
@@ -14,8 +14,8 @@ export default function Home() {
       <section className="bg-navy text-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-14 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
-            <h1 className="text-4xl font-semibold leading-tight tracking-tight md:text-5xl">See the procedure. Catch the mistake. Know why.</h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-300">PRISM watches a person carry out a procedure, recognizes each step with a vision transformer, and points out what went wrong. It learns from correct executions only.</p>
+            <h1 className="text-3xl font-semibold leading-tight tracking-tight md:text-[2.75rem]">Human activity understanding and procedural error detection using Vision Transformers</h1>
+            <p className="mt-5 max-w-xl text-lg text-slate-300">PRISM watches a person carry out a procedure. A Vision Transformer (ViT) reads the video, a causal temporal transformer recognizes each step, and a task graph exposes what went wrong and why.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/analyze" className={`${Btn} bg-amber text-navy hover:bg-white`}>Start analyzing</Link>
               <a href="/PRISM_Research_Paper.pdf" className={`${Btn} border border-white/40 hover:bg-white/10`}>Read the paper</a>
@@ -26,7 +26,7 @@ export default function Home() {
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-5 pt-16">
-        <p className="max-w-3xl text-lg">Intelligent human activity understanding and procedural error detection using vision transformers. <b>PRISM</b> stands for Procedural Recognition and Intelligent Step Monitoring.</p>
+        <p className="max-w-3xl text-lg"><b>PRISM</b> stands for Procedural Recognition and Intelligent Step Monitoring. It learns from correct executions only, so nobody has to record every possible mistake.</p>
         <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">{CAP.map(([t, d]) => <div key={t} className="border-t-2 border-navy pt-4"><dt className="text-xl font-semibold">{t}</dt><dd className="mt-2 text-muted">{d}</dd></div>)}</dl>
       </section>
       <section className="mx-auto max-w-6xl px-5 pt-16">

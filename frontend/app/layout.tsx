@@ -6,8 +6,8 @@ import { StoreProvider } from "@/components/store";
 import { Footer, Header } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "PRISM: human activity understanding and procedural error detection",
-  description: "Explainable vision transformer that recognizes the steps of a procedure in video and flags missing, repeated, out-of-order and badly executed steps.",
+  title: "PRISM: human activity understanding and procedural error detection using Vision Transformers",
+  description: "Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT). PRISM recognizes the steps of a procedure in video and flags omitted, out-of-order, repeated and wrong actions.",
   icons: { icon: "/icon.svg" },
 };
 export default function Root({ children }: { children: React.ReactNode }) {

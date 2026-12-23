@@ -1,24 +1,23 @@
-"""Inference engine used by the API: video -> ViT features -> temporal head -> graph decoding -> explained errors."""
+"""Vision Transformer pipeline: video -> ViT embeddings -> causal temporal transformer -> task-graph error detector.
+
+Stage 1  prism.backbones   ViT backbone, one 768-d embedding every 2 s
+Stage 2  prism.model       causal temporal transformer: activity, step, next step, embedding z
+Stage 3  prism.decode      task-graph-constrained beam filter: executed step sequence
+Stage 4  prism.errors      omitted, out-of-order, repeated and wrong-action errors with reasons
+"""
 import json
-import os
 import re
 import time
-import urllib.request
 from pathlib import Path
 
 import numpy as np
 
+from .backbones import DEFAULT, ROOT, SIZE, ModelUnavailable, build_backbone, clip_indices  # noqa: F401
 from .decode import DecodeCfg, cgbf, log_softmax, segments
 from .errors import ecdf, proto_distance
 
-ENCODER_URL = "https://huggingface.co/Xenova/dinov2-small/resolve/main/onnx/model_quantized.onnx"
-DT, SIZE = 2.0, 224
-MU, SD = np.array([0.485, 0.456, 0.406], np.float32), np.array([0.229, 0.224, 0.225], np.float32)
-ROOT = Path(__file__).resolve().parent.parent
-
-
-class ModelUnavailable(RuntimeError):
-    pass
+DT = 2.0
+ERROR_TYPES = ("Out of order", "Repeated step", "Wrong action", "Omitted step")
 
 
 def clean(s):
@@ -43,61 +42,71 @@ class _Graph:
 
 
 class Engine:
-    def __init__(self, art=None, encoder=None, threads=None):
+    """The complete PRISM pipeline. The backbone is always a Vision Transformer."""
+
+    def __init__(self, art=None, backbone=DEFAULT, threads=None, **backbone_kw):
         import onnxruntime as ort
         art = Path(art or ROOT / "models")
+        self.backbone = build_backbone(backbone, threads=threads, **backbone_kw)
+        if not self.backbone.has_head and art == ROOT / "models":
+            raise ValueError(f"models/ holds a temporal head for {DEFAULT} only. Train one for '{backbone}' and pass its folder.")
         self.info = json.loads((art / "model.json").read_text())
         o = ort.SessionOptions()
         if threads:
             o.intra_op_num_threads = threads
-        self._ort, self._opt = ort, o
         self.head = ort.InferenceSession(str(art / "prism_head.onnx"), o)
-        self.encoder_path = Path(encoder or os.environ.get("PRISM_ENCODER", art / "dinov2_small_int8.onnx"))
-        self.enc = None
         self.graphs = {g["task"]: _Graph(g) for g in self.info["graphs"]}
 
-    def load_encoder(self, download=True):
-        if self.enc:
-            return
-        if not self.encoder_path.exists():
-            if not download:
-                raise ModelUnavailable("Vision transformer weights are not downloaded")
-            tmp = self.encoder_path.with_suffix(".part")
-            try:
-                urllib.request.urlretrieve(ENCODER_URL, tmp)
-            except OSError as e:
-                raise ModelUnavailable(f"Could not download the vision transformer: {e}") from e
-            tmp.rename(self.encoder_path)
-        self.enc = self._ort.InferenceSession(str(self.encoder_path), self._opt)
+    def load_encoder(self):
+        self.backbone.load()
 
     @staticmethod
-    def frames(path, max_seconds=1800):
-        """Yield one RGB 224x224 frame every DT seconds."""
+    def frames(path, clip_len=1, max_seconds=1800):
+        """Yield (clip_len, 224, 224, 3) RGB uint8 every DT seconds, using current and past frames only."""
         import cv2
         c = cv2.VideoCapture(str(path))
         fps = c.get(cv2.CAP_PROP_FPS)
         if not c.isOpened() or not fps or fps != fps:
             raise ValueError("The file could not be decoded as a video")
-        i, nxt = 0, 0.0
-        while i / fps <= max_seconds:
-            if not c.grab():
-                break
-            if i / fps + 1e-6 >= nxt:
+        i, k, buf = 0, 0, {}
+        want = clip_indices(0, clip_len, fps, DT)
+        need = set(want) | set(clip_indices(DT, clip_len, fps, DT))
+        while i / fps <= max_seconds and c.grab():
+            if i in need:
                 ok, f = c.retrieve()
                 if ok:
-                    yield cv2.cvtColor(cv2.resize(f, (SIZE, SIZE), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
-                nxt += DT
+                    buf[i] = cv2.cvtColor(cv2.resize(f, (SIZE, SIZE), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
+            if i == want[-1] and want[-1] in buf:
+                yield np.stack([buf.get(j, buf[want[-1]]) for j in want])
+                k += 1
+                want = clip_indices(k * DT, clip_len, fps, DT)
+                need = set(want) | set(clip_indices((k + 1) * DT, clip_len, fps, DT))
+                buf = {j: v for j, v in buf.items() if j in need}
             i += 1
         c.release()
 
     def encode(self, batch):
+        """Stage 1: list of clips -> ViT embeddings (B, 768) and patch tokens."""
+        return self.backbone.encode(np.stack(batch))
+
+    def extract(self, path, batch=8, progress=None):
+        """Stage 1 for a whole video: (T, 768) ViT embeddings on the 2 s grid."""
+        F, B, n = [], [], 0
         self.load_encoder()
-        x = ((np.stack(batch).astype(np.float32) / 255 - MU) / SD).transpose(0, 3, 1, 2)
-        h = self.enc.run(None, {"pixel_values": x})[0]
-        return np.concatenate([h[:, 0], h[:, 1:].mean(1)], 1), h[:, 1:]
+        for f in self.frames(path, self.backbone.clip_len):
+            B.append(f)
+            if len(B) == batch:
+                F.append(self.encode(B)[0]); n += len(B); B = []
+                if progress:
+                    progress(n)
+        if B:
+            F.append(self.encode(B)[0])
+        if not F:
+            raise ValueError("The video has no readable frames")
+        return np.concatenate(F)
 
     def analyse_features(self, X, task, source="api"):
-        """X: (T,768) encoder features on the DT grid."""
+        """Stages 2 to 4. X: (T,768) ViT embeddings on the DT grid."""
         g, inf = self.graphs[task], self.info
         step, nxt, z, act = self.head.run(["step", "next", "z", "task"], {"x": X[None].astype(np.float32)})
         col = np.r_[0, g.offset + np.arange(len(g.steps))]
@@ -132,24 +141,12 @@ class Engine:
                 "tau": inf["tau"], "source": source}
 
     def analyse_video(self, path, task=None, batch=8, progress=None):
-        F, B, n, t0 = [], [], 0, time.time()
-        self.load_encoder()
-        for f in self.frames(path):
-            B.append(f)
-            if len(B) == batch:
-                F.append(self.encode(B)[0]); n += len(B); B = []
-                if progress:
-                    progress(n)
-        if B:
-            F.append(self.encode(B)[0]); n += len(B)
-        if not n:
-            raise ValueError("The video has no readable frames")
-        X = np.concatenate(F)
+        t0 = time.time()
+        X = self.extract(path, batch, progress)
+        ms = 1000 * (time.time() - t0) / len(X)
         if task is None:  # recognise the activity first
             task = self.analyse_features(X, next(iter(self.graphs)))["activity"][0]["task"]
-        r = self.analyse_features(X, task)
-        r["msPerFrame"] = 1000 * (time.time() - t0) / n
-        return r
+        return {**self.analyse_features(X, task), "msPerFrame": ms, "backbone": self.backbone.name}
 
 
 def explain(s):
@@ -162,7 +159,7 @@ def explain(s):
         cat = "Repeated step"; why.append("it was already completed, and normal executions of this recipe do it once")
     pp, sp = int(t["prototype"] * 100 + 0.5), int(t["sequence"] * 100 + 0.5)
     if s["alarm"] and cat == "Acceptable":
-        cat = "Execution deviation" if t["prototype"] >= t["sequence"] else "Unexpected step"
+        cat = "Wrong action"
     if t["prototype"] >= 0.9:
         why.append(f"its appearance is further from the learned normal execution than {pp}% of normal steps")
     if t["sequence"] >= 0.9 and s["expectedLabel"] != s["label"]:

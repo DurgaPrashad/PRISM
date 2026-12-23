@@ -1,4 +1,6 @@
-# Deployment
+# Deployment of PRISM
+
+Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).
 
 ```
 visitor's browser --- Vercel (static Next.js site, temporal head 0.6 MB)

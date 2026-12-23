@@ -1,5 +1,7 @@
 # Experiments
 
+Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).
+
 All numbers are produced by `scripts/run_experiments.py`, `scripts/symbolic_benchmark.py` and `scripts/efficiency.py`. Raw outputs are in `results/`.
 
 ## Protocol
@@ -24,7 +26,7 @@ All numbers are produced by `scripts/run_experiments.py`, `scripts/symbolic_benc
 A recipe is left out of training. Its steps are then described only by the mean embedding of a few correct videos. Frame accuracy: raw ViT features {{LoroRaw}}%, PRISM embedding {{LoroZ}}%, with graph decoding {{LoroG}}%, majority class {{LoroMaj}}%.
 
 ## Fully automatic
-Frame-level AUROC {{EAUC}}%, AUPRC {{EAP}}% at a base rate of {{EBase}}%. Missing steps: F1 {{OmF}}%. Order events: F1 {{OrF}}%.
+Frame-level AUROC {{EAUC}}%, AUPRC {{EAP}}% at a base rate of {{EBase}}%. Omitted steps: F1 {{OmF}}%. Order events: F1 {{OrF}}%.
 
 ## Not done
 - Assembly101-O, Epic-tent-O and EgoPER were not run. Their features need Google Drive or a request to the authors. No numbers are claimed for them.

@@ -1,5 +1,7 @@
 # Data
 
+Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).
+
 PRISM uses [CaptainCook4D](https://captaincook4d.github.io/captain-cook/): 384 egocentric recordings, 24 recipes, 94.5 hours, with step, error and task-graph annotations. Videos: Apache License 2.0. Annotations: MIT.
 
 `datasets/` holds only the annotations. Videos are never stored in this repository.
@@ -15,7 +17,7 @@ PRISM uses [CaptainCook4D](https://captaincook4d.github.io/captain-cook/): 384 e
 These are the five recipes used by GTG2Vid (ICCV 2025).
 
 ```bash
-python scripts/extract_features.py features 4
+python scripts/extract_features.py features 4 dinov2-small
 ```
 This streams each 360p video, keeps one 768-dimensional vector every 2 s, and deletes the video. It reads a public mirror on Hugging Face. The official source is the [CaptainCook4D downloader](https://github.com/CaptainCook4D/downloader).
 

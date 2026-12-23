@@ -31,7 +31,7 @@ def clip(tmp_path, sec=20):
 
 def test_health(client):
     r = client.get("/health").json()
-    assert r["status"] == "ok" and r["head_loaded"]
+    assert r["status"] == "ok" and r["head_loaded"] and r["backbone"] == "dinov2-small"
 
 
 def test_procedures_and_config(client):
@@ -84,7 +84,7 @@ def test_corrupt_video_reports_failure(client, monkeypatch):
 
 def test_full_pipeline_real_encoder(client, tmp_path):
     e = B.state["engine"]
-    if not e.encoder_path.exists():
+    if not e.backbone.ready:
         pytest.skip("ViT weights not downloaded")
     j = client.post("/analyze", files={"file": ("v.mp4", open(clip(tmp_path, 12), "rb"))})
     x = wait(client, j.json()["job"])

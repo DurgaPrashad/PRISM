@@ -130,7 +130,7 @@ export default function Analyze() {
   const lo = heat ? Math.min(...heat.map) : 0, hi = heat ? Math.max(...heat.map) : 1;
 
   return (
-    <Page title="Analyze a procedure" lead="Choose the recipe, then a video. The vision transformer runs in your browser, so your video never leaves this device.">
+    <Page title="Analyze a procedure" lead="Choose the recipe, then a video. The Vision Transformer runs in your browser, so your video never leaves this device.">
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0">
           <div className="flex flex-wrap items-end gap-3">
@@ -179,7 +179,7 @@ export default function Analyze() {
       </div>
       {a && <Card title="Procedure timeline" className="mt-6">
         <Timeline a={a} sel={sel} onSel={choose} now={now} />
-        {!busy && a.missing.length > 0 && <div className="mt-5 border-t border-line pt-4"><h3 className="font-semibold">Not seen in this video</h3><ul className="mt-1 list-disc pl-5">{a.missing.map((m) => <li key={m}>{m}</li>)}</ul></div>}
+        {!busy && a.missing.length > 0 && <div className="mt-5 border-t border-line pt-4"><h3 className="font-semibold">Omitted steps</h3><ul className="mt-1 list-disc pl-5">{a.missing.map((m) => <li key={m}>{m}</li>)}</ul></div>}
       </Card>}
     </Page>
   );

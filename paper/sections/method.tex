@@ -15,7 +15,7 @@ where $Q$, $K$ and $V$ are linear projections of the tokens and $d_k$ is the siz
 \begin{equation}
 x_t=\Big[c_t\,;\,\tfrac1N\textstyle\sum_i p_{t,i}\Big]\in\mathbb R^{768}.
 \end{equation}
-The encoder stays frozen. Fine-tuning it on about \NTrain{} training videos would overfit, and a frozen encoder can be shared by all procedures. We chose it over clip-based transformers because one frame every two seconds costs \Macs\,G multiply-accumulate operations, and its weights are available under a permissive license.
+The encoder stays frozen. Fine-tuning it on about \NTrain{} training videos would overfit, and a frozen encoder can be shared by all procedures. PRISM contains no convolutional feature extractor. We chose DINOv2 over clip-based transformers because one frame every two seconds costs \Macs\,G multiply-accumulate operations, and its weights are available under a permissive license.
 
 \subsection{Activity and Step Recognition}
 \begin{figure}[t]
@@ -95,10 +95,10 @@ The weights are selected on development videos from a grid with step 0.1. Every 
 
 \para{Limit.} An alarm is raised if $A\ge\tau$. For an allowed false-alarm rate $\alpha$, $\tau$ is the $\lceil(n+1)(1-\alpha)\rceil$-th smallest calibration score. This is split conformal prediction~\cite{lei2018conformal}: if calibration and test segments are exchangeable and scores have no ties, a correct step triggers an alarm with probability at most about $\alpha$. No erroneous video is needed to set $\tau$.
 
-\para{Missing steps} are the steps of the graph that are not in the decoded sequence at the end of the video. During the video, an early step already points to the prerequisite that has not been seen.
+\para{Omitted steps} are the steps of the graph that are not in the decoded sequence at the end of the video. During the video, an early step already points to the prerequisite that has not been seen.
 
 \subsection{Explanations}
-The category follows from the terms: \emph{out of order}, \emph{repeated}, \emph{missing}, \emph{execution deviation} when $\phi_2\ge\phi_1$, and \emph{unexpected step} otherwise. A sentence is composed from the values, for example the name of the unmet prerequisite, the expected step $\arg\max_yq_{s-1}(y)$ and the percentile $\phi_2$. The text cannot contradict the decision because both use the same numbers.
+The category follows from the terms: \emph{omitted}, \emph{out of order} and \emph{repeated} come from the graph. An alarm without a graph violation is a \emph{wrong action}: the step looks abnormal (high $\phi_2$) or does not fit the moment (high $\phi_1$). A sentence is composed from the values, for example the name of the unmet prerequisite, the expected step $\arg\max_yq_{s-1}(y)$ and the percentile $\phi_2$. The text cannot contradict the decision because both use the same numbers.
 
 For visual evidence we use that the second half of $x_t$ is an average of patch tokens. Let $w_y$ be the mean patch feature of step $y$ in correct videos minus the mean over all steps. The map
 \begin{equation}

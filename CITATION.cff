@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use PRISM, please cite it as below."
-title: "PRISM: Explainable Vision Transformer-Based Human Activity Understanding and Generalized Procedural Error Detection"
+title: "PRISM: Intelligent Human Activity Understanding and Procedural Error Detection using Vision Transformers"
 type: software
 authors:
   - family-names: "Prashad"

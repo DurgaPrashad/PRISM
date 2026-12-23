@@ -12,7 +12,7 @@ const REF: [string, string][] = [
 const H = ({ children }: { children: string }) => <h2 className="mt-10 text-2xl font-semibold">{children}</h2>;
 export default function About() {
   return (
-    <Page title="About PRISM">
+    <Page title="About PRISM" lead="Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).">
       <div className="max-w-3xl">
         <H>Why it exists</H>
         <p className="mt-3">People skip, swap and rush steps. Most systems that recognize actions cannot say that an action was wrong, and systems that detect errors rarely say why. Recordings of every possible mistake cannot be collected, so PRISM learns what correct work looks like and measures how far a new video departs from it.</p>
@@ -21,13 +21,13 @@ export default function About() {
           <li>A causal decoder that treats the task graph as a soft constraint, so a wrong order can still be recognized instead of being corrected away.</li>
           <li>One error score that combines next-step surprise, distance from normal step prototypes and graph violations, with a threshold calibrated on normal videos only.</li>
           <li>Explanations built from the same quantities that produce the decision.</li>
-          <li>A vision transformer pipeline small enough to run inside a web browser.</li>
+          <li>A Vision Transformer pipeline small enough to run inside a web browser.</li>
         </ul>
         <p className="mt-3">The backbone, the dataset and the ideas of task graphs and step prototypes come from the published work listed below.</p>
         <H>Limits</H>
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>Trained on a small number of correct videos of five recipes. Other procedures need new normal videos and a task graph.</li>
-          <li>Execution mistakes such as a wrong quantity are often invisible at one frame every two seconds, and detection of them is weak.</li>
+          <li>Wrong actions such as a wrong quantity are often invisible at one frame every two seconds, and detection of them is weak.</li>
           <li>The user has to choose the procedure. The highlighted regions show association, not cause.</li>
           <li>Do not use PRISM as the only safeguard in medical, industrial or other safety-critical work.</li>
         </ul>

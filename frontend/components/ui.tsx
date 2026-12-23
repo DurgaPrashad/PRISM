@@ -41,7 +41,7 @@ export function Footer() {
   return (
     <footer className="mt-24 border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-muted md:flex-row md:justify-between">
-        <p>PRISM. A research prototype, not a safety device.</p>
+        <p>PRISM: human activity understanding and procedural error detection using Vision Transformers. A research prototype, not a safety device.</p>
         <p><a className="underline" href="/PRISM_Research_Paper.pdf">Paper</a> &nbsp; <a className="underline" href="/PRISM_Presentation.pdf">Slides</a> &nbsp; <a className="underline" href={REPO}>Source code</a></p>
       </div>
     </footer>

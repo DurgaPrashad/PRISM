@@ -35,7 +35,7 @@ def save(f, n):
 # 1 architecture -------------------------------------------------------------
 f, a = fig(10, 4.3)
 Y, H = 25, 13
-B = [("Video", "file or camera\n1 frame / 2 s"), ("Spatial ViT", "DINOv2-S/14, frozen\n256 patches + CLS"), ("Causal temporal\ntransformer", "2 layers, 4 heads\nwindow 64 frames"), ("Graph-constrained\nbeam filter", "task graph as a\nsoft constraint"), ("Error scoring", "$A = \\lambda_1\\phi_1 + \\lambda_2\\phi_2 + \\lambda_3 V$\nconformal limit"), ("Explanation", "what, when, why,\nimage regions")]
+B = [("Video", "file or camera\n1 frame / 2 s"), ("Vision\nTransformer", "DINOv2 ViT-S/14, frozen\n256 patches + CLS"), ("Causal temporal\ntransformer", "2 layers, 4 heads\nwindow 64 frames"), ("Graph-constrained\nbeam filter", "task graph as a\nsoft constraint"), ("Error scoring", "$A = \\lambda_1\\phi_1 + \\lambda_2\\phi_2 + \\lambda_3 V$\nconformal limit"), ("Explanation", "what, when, why,\nimage regions")]
 xs = [1.5 + i * 16.5 for i in range(6)]
 for i, (x, (t, s)) in enumerate(zip(xs, B)):
     box(a, x, Y, 14, H, t, s, fc=NAVY if i in (1, 2) else PALE, tc="white" if i in (1, 2) else NAVY, fs=8.6, sf=7.2)
@@ -48,7 +48,7 @@ for dx in (-8.9, 1.7, 12.3, 22.9):
     arr(a, (xs[2] + 7, Y), (xs[2] + dx, 16.1), c=STEEL)
 box(a, xs[3] + 15.2, 1, 15.5, 6, "Normal prototypes", "from correct videos only", fc="white")
 arr(a, (xs[4] + 7, 7), (xs[4] + 7, Y), c=AMBER)
-box(a, xs[5] - 1, 9, 15, 7, "Alerts", "missing, repeated,\nout of order, deviating", fc=AMBER, ec=AMBER, sf=7)
+box(a, xs[5] - 1, 9, 15, 7, "Alerts", "omitted, repeated, out\nof order, wrong action", fc=AMBER, ec=AMBER, sf=7)
 arr(a, (xs[5] + 7, Y), (xs[5] + 7, 16.1))
 box(a, xs[3] + .5, 1, 13, 6, "Task graph", "prerequisites", fc="white")
 arr(a, (xs[3] + 12.6, 7), (xs[3] + 12.6, Y), c=AMBER)
@@ -88,13 +88,13 @@ for p, q in (("1", "3"), ("2", "3"), ("3", "4")):
 for k, (x, y) in P.items():
     a.add_patch(plt.Circle((x, y), 2.4, fc=PALE, ec=STEEL)); a.text(x, y, k, ha="center", va="center", weight="bold", color=NAVY)
 a.text(1, 5, "Step 3 needs steps 1 and 2.\nStep 4 needs step 3.", fontsize=8, color=MUT, va="center")
-for y, t, S, w in ((26, "Correct", "1234", ""), (19, "Out of order", "1324", "3"), (12, "Missing", "134", "3"), (5, "Repeated", "12334", "R")):
+for y, t, S, w in ((26, "Correct", "1234", ""), (19, "Out of order", "1324", "3"), (12, "Omitted", "134", "3"), (5, "Repeated", "12334", "R")):
     a.text(35, y, t, va="center", color=NAVY, weight="bold", fontsize=8.5)
     seen = set()
     for i, s in enumerate(S):
         bad = (s in w and s not in seen) or (w == "R" and i == 3); seen.add(s)
         a.add_patch(Rectangle((47 + i * 4.6, y - 1.9), 4.1, 3.8, fc=AMBER if bad else PALE, ec=AMBER if bad else STEEL)); a.text(47 + i * 4.6 + 2.05, y, s, ha="center", va="center", color=NAVY)
-    a.text(71.2, y, {"Correct": "", "Out of order": "2 not done yet", "Missing": "2 never seen", "Repeated": "3 done twice"}[t], fontsize=7.5, va="center", color=MUT)
+    a.text(71.2, y, {"Correct": "", "Out of order": "2 not done yet", "Omitted": "2 never seen", "Repeated": "3 done twice"}[t], fontsize=7.5, va="center", color=MUT)
 save(f, "reasoning")
 
 # 5 error score --------------------------------------------------------------

@@ -99,7 +99,7 @@ export function explain(s: Omit<Segment, "explanation" | "category">): { categor
   else if (s.late) { category = "Out of order"; why.push("a later step that depends on it had already been carried out"); }
   else if (s.repeat) { category = "Repeated step"; why.push("it was already completed, and normal executions of this recipe do it once"); }
   const pp = Math.round(s.terms.prototype * 100), sp = Math.round(s.terms.sequence * 100);
-  if (s.alarm && category === "Acceptable") category = s.terms.prototype >= s.terms.sequence ? "Execution deviation" : "Unexpected step";
+  if (s.alarm && category === "Acceptable") category = "Wrong action";
   if (s.terms.prototype >= 0.9) why.push(`its appearance is further from the learned normal execution than ${pp}% of normal steps`);
   if (s.terms.sequence >= 0.9 && s.expectedLabel !== s.label) why.push(`the model expected "${short(s.expected)}" at this point`);
   if (!s.alarm && category === "Acceptable") return { category, explanation: `Consistent with normal executions: appearance deviation is at the ${pp}th percentile and next-step surprise at the ${sp}th percentile of normal steps.` };

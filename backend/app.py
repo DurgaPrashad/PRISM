@@ -1,4 +1,5 @@
-"""PRISM inference API. Run: uvicorn backend.app:app --port 8000"""
+"""PRISM API: human activity understanding and procedural error detection using Vision Transformers.
+ Run: uvicorn backend.app:app --port 8000"""
 import logging
 import os
 import tempfile
@@ -27,7 +28,7 @@ pool = ThreadPoolExecutor(1)  # one video at a time, the model is shared
 @asynccontextmanager
 async def life(_):
     try:
-        state["engine"] = Engine()  # loaded once per process
+        state["engine"] = Engine(backbone=os.environ.get("PRISM_BACKBONE", "dinov2-small"))  # loaded once per process
     except Exception as e:  # keep serving /health with the reason
         state["error"] = str(e)
         log.exception("model loading failed")
@@ -35,7 +36,7 @@ async def life(_):
     pool.shutdown(wait=False, cancel_futures=True)
 
 
-app = FastAPI(title="PRISM API", version=__version__, lifespan=life)
+app = FastAPI(title="PRISM API: activity understanding and procedural error detection using Vision Transformers", version=__version__, lifespan=life)
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
@@ -49,7 +50,7 @@ def engine() -> Engine:
 def health():
     e = state["engine"]
     return {"status": "ok" if e else "model_unavailable", "version": __version__, "head_loaded": bool(e),
-            "encoder_ready": bool(e and (e.enc or e.encoder_path.exists())), "error": state["error"]}
+            "backbone": e.backbone.name if e else None, "encoder_ready": bool(e and e.backbone.ready), "error": state["error"]}
 
 
 @app.get("/procedures")
@@ -60,7 +61,7 @@ def procedures():
 @app.get("/config")
 def config():
     i = engine().info
-    return {"frame_interval_s": DT, "lambda": i["lambda"], "tau": i["tau"], "alpha": i["alpha"], "decode": i["decode"], "max_upload_mb": MAX_MB}
+    return {"backbone": {"name": engine().backbone.name, "type": "Vision Transformer", "level": engine().backbone.level, "dim": engine().backbone.dim}, "frame_interval_s": DT, "lambda": i["lambda"], "tau": i["tau"], "alpha": i["alpha"], "decode": i["decode"], "max_upload_mb": MAX_MB}
 
 
 def _work(jid, path, task):
