@@ -38,4 +38,7 @@ TimeSformer and VideoMAE extract features only. No PRISM head was trained on the
 | Text in the diagrams was too small in print | `scripts/make_diagrams.py` redrawn |
 
 ## 6. Added
-Research paper (LaTeX and PDF), 10-slide presentation (PPTX and PDF), command guide (PDF), test report, live website screenshot, `scripts/build_paper.sh`.
+Research paper source (LaTeX), presentation source, command guide (HTML), test report, live website screenshot, `scripts/build_paper.sh`.
+
+## 7. Removed
+PDF and PowerPoint files are no longer stored in the repository. The scripts in `scripts/` and `presentation/` build them locally, and `.gitignore` excludes them.

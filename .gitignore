@@ -25,3 +25,6 @@ uploads/
 *.blg
 next-env.d.ts
 *.tsbuildinfo
+*.pdf
+*.ppt
+*.pptx

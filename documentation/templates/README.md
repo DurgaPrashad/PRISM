@@ -7,9 +7,7 @@
 PRISM (Procedural Recognition and Intelligent Step Monitoring) watches a video of someone carrying out a procedure. A **Vision Transformer** reads the video, a **causal temporal transformer** recognizes the activity and each step, and a **task graph** exposes procedural errors: **omitted**, **out-of-order**, **repeated** and **wrong** actions. Every error comes with a reason. PRISM learns from correct executions only.
 
 - **Live application:** {{LIVE}}
-- **Research paper:** [paper/PRISM_Research_Paper.pdf](paper/PRISM_Research_Paper.pdf)
-- **10-slide explanation:** [presentation/PRISM_Presentation.pdf](presentation/PRISM_Presentation.pdf)
-- **Commands to run everything:** [documentation/PRISM_Commands.pdf](documentation/PRISM_Commands.pdf)
+- **Installation and commands:** [INSTALLATION.md](INSTALLATION.md)
 
 ![Dashboard](assets/screenshots/dashboard.png)
 
@@ -121,8 +119,8 @@ scripts/        single-video inference, ViT feature extraction, experiments, exp
 datasets/       CaptainCook4D annotations and task graphs (MIT), no videos
 models/         temporal head (int8 ONNX) and calibration data
 results/        raw experiment outputs
-paper/          LaTeX source and PDF
-presentation/   slides
+paper/          LaTeX source
+presentation/   slide source
 research/       analysis of the reference papers
 tests/          Python tests, shared fixtures
 ```

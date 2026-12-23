@@ -6,7 +6,6 @@ export default function Research() {
   const m = r.macros as Record<string, string | number>;
   return (
     <Page title="Research and methodology" lead="Intelligent human activity understanding and procedural error detection using Vision Transformers (ViT).">
-      <p className="mt-5"><a className="font-medium text-steel underline" href="/PRISM_Research_Paper.pdf">Full paper (PDF)</a> &nbsp; <a className="font-medium text-steel underline" href="/PRISM_Presentation.pdf">10-slide explanation (PDF)</a></p>
       <H>Architecture</H>
       <img src="/figures/architecture.svg" alt="PRISM architecture" className="w-full rounded-lg border border-line bg-white p-4" />
       <div className="mt-6 grid gap-6 md:grid-cols-2">

@@ -18,7 +18,6 @@ export default function Home() {
             <p className="mt-5 max-w-xl text-lg text-slate-300">PRISM watches a person carry out a procedure. A Vision Transformer (ViT) reads the video, a causal temporal transformer recognizes each step, and a task graph exposes what went wrong and why.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/analyze" className={`${Btn} bg-amber text-navy hover:bg-white`}>Start analyzing</Link>
-              <a href="/PRISM_Research_Paper.pdf" className={`${Btn} border border-white/40 hover:bg-white/10`}>Read the paper</a>
               <a href={REPO} className={`${Btn} border border-white/40 hover:bg-white/10`}>View source</a>
             </div>
           </div>

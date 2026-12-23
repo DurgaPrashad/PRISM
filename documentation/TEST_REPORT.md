@@ -12,7 +12,6 @@ Intelligent human activity understanding and procedural error detection using Vi
 | `scripts/infer_video.py --sample` with the real encoder on a cloud machine | 235 embeddings, 109 ms each on that machine, 8 steps, 3 order alerts |
 | Live website, full analysis of the same 7:49 recording in Chrome | Completed, about 0.3 s per frame. Same 8 steps in the same order as Python. Boundaries differ by up to about 34 s, because browsers decode and pick frames differently |
 | Live website, explanation and evidence map for a flagged step | Shown |
-| PowerPoint file validation | Passed |
 
 ## Not tested
 - Camera input with a real camera.

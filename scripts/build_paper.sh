@@ -10,4 +10,3 @@ cd paper
 pdflatex -interaction=nonstopmode PRISM_Research_Paper_Source.tex > build.log || true
 pdflatex -interaction=nonstopmode PRISM_Research_Paper_Source.tex > build.log
 mv PRISM_Research_Paper_Source.pdf PRISM_Research_Paper.pdf
-cp PRISM_Research_Paper.pdf ../frontend/public/
