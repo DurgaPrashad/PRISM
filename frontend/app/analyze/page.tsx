@@ -149,7 +149,7 @@ export default function Analyze() {
             {!video && !busy && <p className="absolute inset-0 grid place-items-center px-6 text-center text-slate-300">Choose a video, or open one of the example recordings.</p>}
             {heat && <div className="pointer-events-none absolute inset-0 grid grid-cols-16 grid-rows-16" style={{ gridTemplateColumns: "repeat(16,1fr)", gridTemplateRows: "repeat(16,1fr)" }}>{heat.map.map((q, i) => <span key={i} style={{ background: `rgba(232,163,61,${Math.max(0, (q - lo) / (hi - lo) - 0.35) * 0.95})` }} />)}</div>}
           </div>
-          {busy && <progress className="mt-3 h-2 w-full accent-[#2F5D8C]" value={prog} max={1} aria-label="Analysis progress" />}
+          {busy && <progress className="mt-3 h-2 w-full appearance-none overflow-hidden rounded bg-slate-200 [&::-moz-progress-bar]:bg-steel [&::-webkit-progress-bar]:bg-slate-200 [&::-webkit-progress-value]:bg-steel" value={prog} max={1} aria-label="Analysis progress" />}
           <p className="mt-2 min-h-6 text-sm text-muted" role="status">{status}</p>
           {err && <p role="alert" className="mt-2 rounded-md border border-amber bg-amber/10 px-4 py-3">{err}</p>}
           {heat && <p className="mt-1 text-sm text-muted">Amber regions look most like the learned normal execution of the selected step. This shows association, not cause.</p>}

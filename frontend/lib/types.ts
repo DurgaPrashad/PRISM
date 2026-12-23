@@ -1,5 +1,6 @@
 export type Graph = { task: string; steps: number[]; desc: string[]; pred: number[][]; repeatable: number[]; offset: number };
 export type ModelInfo = {
+  head: string; // hash of prism_head.onnx, used as cache key
   graphs: Graph[]; protos: Record<string, number[][]>; dirs: Record<string, number[]>; patchMu: number[]; patchSd: number[];
   lambda: number[]; calSeq: number[]; calProto: number[]; tau: number; alpha: number;
   decode: { kappa: number; rho_o: number; rho_r: number; beam: number; topk: number };

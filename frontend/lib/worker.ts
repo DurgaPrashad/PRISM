@@ -57,7 +57,7 @@ self.onmessage = async (e: MessageEvent) => {
       ort.env.wasm.wasmPaths = m.origin + "/ort/";
       ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
       info = await (await fetch(m.origin + "/data/model.json")).json();
-      const h = await cached(m.origin + "/models/prism_head.onnx", () => {});
+      const h = await cached(m.origin + "/models/prism_head.onnx?v=" + info.head, () => {});
       head = await ort.InferenceSession.create(h);
       const b = await cached(ENCODER_URL, (p) => postMessage({ type: "progress", p }));
       enc = await ort.InferenceSession.create(b);

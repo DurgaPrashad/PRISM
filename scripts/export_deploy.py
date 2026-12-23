@@ -44,7 +44,9 @@ agree = np.mean([(a.run(["step"], {"x": C.rec[k]["x"][None]})[0].argmax(-1) == b
 print("int8 vs float frame agreement on test videos", agree)
 X = np.concatenate([(C.rec[k]["x"][:, 384:] - ck["mu"][384:]) / ck["sdv"][384:] for k in tr]); Y = np.concatenate([C.rec[k]["y"] for k in tr])
 rnd = lambda v, n=3: np.round(np.asarray(v, float), n).tolist()
-info = {"graphs": [], "protos": {str(c): rnd(p) for c, p in ck["protos"].items()},
+import hashlib
+
+info = {"head": hashlib.sha256(open(f"{out}/prism_head.onnx", "rb").read()).hexdigest()[:12], "graphs": [], "protos": {str(c): rnd(p) for c, p in ck["protos"].items()},
         "dirs": {str(c): rnd(X[Y == c].mean(0) - X.mean(0), 2) for c in range(1, len(C.classes) + 1) if (Y == c).any()},
         "patchMu": rnd(ck["mu"][384:]), "patchSd": rnd(ck["sdv"][384:]), "lambda": rnd(ck["lam"]), "calSeq": rnd(np.sort(ck["cal"][:, 0]), 4),
         "calProto": rnd(np.sort(ck["cal"][:, 1]), 5), "tau": round(ck["tau"], 4), "alpha": 0.2,
