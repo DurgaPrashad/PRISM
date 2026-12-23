@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@theme {
+  --color-navy: #0F2038; --color-steel: #2F5D8C; --color-amber: #E8A33D; --color-line: #DCE3EC;
+  --color-muted: #55637A; --color-paper: #F7F9FB;
+  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif; --font-mono: "IBM Plex Mono", monospace;
+}
+body { background: var(--color-paper); color: #14213A; font-size: 16px; line-height: 1.6; }
+:focus-visible { outline: 3px solid var(--color-amber); outline-offset: 2px; }

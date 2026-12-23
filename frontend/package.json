@@ -2,7 +2,16 @@
   "name": "prism-frontend",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "test": "tsx --test lib/*.test.ts", "typecheck": "tsc --noEmit" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "tsx --test lib/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "ort": "node -e \"const f=require('fs');f.mkdirSync('public/ort',{recursive:true});for(const n of ['ort-wasm-simd-threaded.wasm','ort-wasm-simd-threaded.mjs'])f.copyFileSync('node_modules/onnxruntime-web/dist/'+n,'public/ort/'+n)\"",
+    "predev": "npm run ort",
+    "prebuild": "npm run ort"
+  },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5",
     "@fontsource/ibm-plex-mono": "^5",
