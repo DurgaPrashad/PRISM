@@ -61,3 +61,12 @@ def symbolic(graph, seq, repeatable=()):
                     "flag": float(bool(unmet) or late or rep)})
         done.add(s)
     return out, [s for s in graph.steps if s not in done]
+
+
+def step_peaks(lp, w=3):
+    """Best probability of every column anywhere in the video, averaged over w frames. lp: (T, 1+S) log-probabilities."""
+    p = np.exp(lp)
+    if len(p) >= w:
+        c = np.cumsum(np.r_[np.zeros((1, p.shape[1])), p], 0)
+        p = (c[w:] - c[:-w]) / w
+    return p.max(0)
