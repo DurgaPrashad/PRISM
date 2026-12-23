@@ -1,4 +1,5 @@
-import { Page, REPO } from "@/components/ui";
+import { Page } from "@/components/ui";
+import { REPO } from "@/lib/site";
 const REF: [string, string][] = [
   ["PREGO: Online Mistake Detection in Procedural Egocentric Videos, CVPR 2024", "https://github.com/aleflabo/PREGO"],
   ["Error Detection in Egocentric Procedural Task Videos (EgoPER), CVPR 2024", "https://github.com/robert80203/EgoPER_official"],

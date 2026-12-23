@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Btn, REPO } from "@/components/ui";
+import { Btn, REPO } from "@/lib/site";
 import results from "@/public/data/results.json";
 
 const CAP = [
@@ -47,11 +47,11 @@ export default function Home() {
 function ExampleStrip() {
   const S: [string, number, number, string?][] = [["Coat ramekin", 0, 14], ["Pour egg", 16, 12], ["Add salsa", 30, 15, "Before the egg was cooked"], ["Microwave 30 s", 47, 20], ["Cut muffin", 69, 14], ["Place egg", 85, 13]];
   return (
-    <figure className="rounded-lg bg-white p-5 text-[#14213A]">
+    <figure className="min-w-0 rounded-lg bg-white p-5 text-[#14213A]">
       <ol className="space-y-2.5">{S.map(([n, a, w, e]) => (
         <li key={n} className="grid grid-cols-[118px_1fr] items-center gap-3 text-[15px]"><span>{n}</span>
           <span className="relative h-5 rounded-sm bg-slate-100"><span className={`absolute inset-y-0 rounded-sm ${e ? "bg-amber" : "bg-steel"}`} style={{ left: `${a}%`, width: `${w}%` }} />
-            {e && <span className="absolute left-[47%] whitespace-nowrap pl-1 text-sm leading-5">{e}</span>}</span></li>))}</ol>
+            {e && <span className="absolute left-[46%] hidden whitespace-nowrap pl-1 text-sm leading-5 sm:inline">{e}</span>}</span></li>))}</ol>
       <figcaption className="mt-4 text-sm text-muted">Illustration of the output format.</figcaption>
     </figure>
   );

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { REPO } from "@/lib/site";
 
 export function Mark({ size = 28 }: { size?: number }) {
   return (
@@ -15,7 +16,6 @@ export function Mark({ size = 28 }: { size?: number }) {
 }
 
 const NAV = [["/analyze", "Analyze"], ["/activity", "Activity"], ["/errors", "Errors"], ["/research", "Research"], ["/about", "About"]];
-export const REPO = "https://github.com/DurgaPrashad/PRISM";
 
 export function Header() {
   const p = usePathname();
@@ -66,4 +66,3 @@ export function Table({ head, rows, bold }: { head: string[]; rows: (string | nu
     </table></div>
   );
 }
-export const Btn = "inline-flex items-center justify-center rounded-md px-5 py-2.5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";

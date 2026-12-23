@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clock, useStore } from "@/components/store";
 import { isErr, Terms, Timeline } from "@/components/timeline";
-import { Btn, Card, Page } from "@/components/ui";
+import { Card, Page } from "@/components/ui";
+import { Btn } from "@/lib/site";
 import type { Analysis } from "@/lib/types";
 
 const MAXMB = 300, DT = 2;
