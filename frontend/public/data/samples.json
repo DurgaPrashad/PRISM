@@ -1,1 +1,30 @@
-[]
+[
+ {
+  "id": "1_30",
+  "task": "Microwave Egg Sandwich",
+  "url": "https://huggingface.co/datasets/SabrianLinnn/captain_cook_4d/resolve/main/resolution_360p/1_30_360p.mp4",
+  "result": "/data/sample_1_30.json",
+  "note": "7 min, 6 of 10 steps contain errors, 52% of frames recognized"
+ },
+ {
+  "id": "4_44",
+  "task": "Ramen",
+  "url": "https://huggingface.co/datasets/SabrianLinnn/captain_cook_4d/resolve/main/resolution_360p/4_44_360p.mp4",
+  "result": "/data/sample_4_44.json",
+  "note": "10 min, 8 of 16 steps contain errors, 53% of frames recognized"
+ },
+ {
+  "id": "8_35",
+  "task": "Spiced Hot Chocolate",
+  "url": "https://huggingface.co/datasets/SabrianLinnn/captain_cook_4d/resolve/main/resolution_360p/8_35_360p.mp4",
+  "result": "/data/sample_8_35.json",
+  "note": "7 min, 6 of 7 steps contain errors, 47% of frames recognized"
+ },
+ {
+  "id": "8_50",
+  "task": "Spiced Hot Chocolate",
+  "url": "https://huggingface.co/datasets/SabrianLinnn/captain_cook_4d/resolve/main/resolution_360p/8_50_360p.mp4",
+  "result": "/data/sample_8_50.json",
+  "note": "4 min, 4 of 5 steps contain errors, 33% of frames recognized (a difficult case)"
+ }
+]

@@ -1,0 +1,30 @@
+{
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+ "threads": 4,
+ "table": [
+  [
+   "DINOv2 ViT-S/14 encoder, int8",
+   "22.1 M",
+   "24.5 MB",
+   "45 ms"
+  ],
+  [
+   "Causal temporal transformer, int8",
+   "0.48 M",
+   "0.6 MB",
+   "0.02 ms"
+  ]
+ ],
+ "macros": {
+  "LatEnc": "45",
+  "LatEncP": "49",
+  "LatHead": "6",
+  "Fps": "22",
+  "Rtf": "44",
+  "Macs": "6.1",
+  "MemMB": "126",
+  "Threads": 4,
+  "SizeEnc": "24.5",
+  "SizeHead": "0.56"
+ }
+}

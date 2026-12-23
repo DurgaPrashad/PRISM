@@ -9,6 +9,7 @@ venv/
 *.npy
 *.npz
 *.pt
+results/syn*
 models/vit_*.onnx
 models/dinov2*.onnx
 *.mp4

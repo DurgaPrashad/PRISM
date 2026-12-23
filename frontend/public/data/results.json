@@ -1,1 +1,218 @@
-{"headline":"x","macros":{},"tas":[["a",1,2,3]],"det":[["a",1,2,3,4]],"eff":[["a",1,2,3]]}
+{
+ "headline": "On held-out recordings of five recipes from CaptainCook4D, PRISM separates wrong steps from correct ones with an AUROC of 65.1% when step boundaries are known, compared with 50.5% for plain next-step mismatch and 55.4% for a prototype threshold. Recognizing the steps themselves is still hard: 39.3% of frames are labeled correctly.",
+ "macros": {
+  "TASAccOn": "37.3",
+  "TASAccFin": "39.3",
+  "TASFFin": "21.5",
+  "TASFArg": "4.0",
+  "TASEditFin": "35.5",
+  "TASEditArg": "12.3",
+  "TASAccArg": "37.4",
+  "TASAccEgo": "44.0",
+  "TASFEgo": "27.9",
+  "TASFHard": "13.6",
+  "TASFOn": "13.9",
+  "TASFNo": "13.9",
+  "ActAcc": "37.8",
+  "ActAccEgo": "51.5",
+  "NextAcc": "25.5",
+  "NextAccEgo": "24.6",
+  "DetAUC": "65.1",
+  "DetAUCsd": "1.4",
+  "DetAP": "64.9",
+  "DetPrego": "50.5",
+  "DetEgoped": "55.4",
+  "DetGraph": "65.5",
+  "DetGraphAP": "60.2",
+  "DetProto": "54.9",
+  "DetSeq": "51.9",
+  "DetOrder": "86.4",
+  "DetExec": "61.7",
+  "DetExecProto": "53.2",
+  "DetUniform": "64.2",
+  "Base": "47.0",
+  "NSeg": 421,
+  "NErr": 198,
+  "LamA": "0.00",
+  "LamB": "0.10",
+  "LamC": "0.90",
+  "EAUC": "53.9",
+  "EAP": "44.4",
+  "EBase": "41.3",
+  "EP": "45.6",
+  "ER": "21.7",
+  "EF": "28.5",
+  "OmF": "19.1",
+  "OrF": "25.4",
+  "OrP": "23.8",
+  "OrR": "28.1",
+  "ConfF": "59.6",
+  "ConfP": "63.8",
+  "ConfR": "56.8",
+  "ConfFPR": "17.2",
+  "ConfFPRa": "10.6",
+  "SymEarly": "38.2",
+  "SymLate": "57.3",
+  "SymOm": "97.3",
+  "SymFA": "3.0",
+  "SymEv": 5413,
+  "LoroRaw": "21.5",
+  "LoroZ": "29.1",
+  "LoroG": "26.8",
+  "LoroMaj": "23.6",
+  "Frames": "27,779",
+  "NFold": 5,
+  "NTrain": "23",
+  "OmAP": "11.1",
+  "OmAR": "69.4",
+  "OmAF": "19.1",
+  "OmBP": "12.5",
+  "OmBR": "32.8",
+  "OmBF": "17.7",
+  "OmPrev": "7.9",
+  "LatEnc": "45",
+  "LatEncP": "49",
+  "LatHead": "6",
+  "Fps": "22",
+  "Rtf": "44",
+  "Macs": "6.1",
+  "MemMB": "126",
+  "Threads": 4,
+  "SizeEnc": "24.5",
+  "SizeHead": "0.56"
+ },
+ "tas": [
+  [
+   "EgoVLP: Frame argmax",
+   "42.2",
+   "12.1",
+   "5.0"
+  ],
+  [
+   "EgoVLP: Beam, no graph",
+   "41.8",
+   "32.4",
+   "17.5"
+  ],
+  [
+   "EgoVLP: Beam, hard graph",
+   "39.8",
+   "34.9",
+   "17.5"
+  ],
+  [
+   "EgoVLP: PRISM (online)",
+   "41.4",
+   "34.3",
+   "17.7"
+  ],
+  [
+   "EgoVLP: PRISM (end of video)",
+   "44.0",
+   "42.0",
+   "27.9"
+  ],
+  [
+   "DINOv2: Frame argmax",
+   "37.4",
+   "12.3",
+   "4.0"
+  ],
+  [
+   "DINOv2: Beam, no graph",
+   "37.5",
+   "29.6",
+   "13.9"
+  ],
+  [
+   "DINOv2: Beam, hard graph",
+   "35.4",
+   "30.1",
+   "13.6"
+  ],
+  [
+   "DINOv2: PRISM (online)",
+   "37.3",
+   "30.5",
+   "13.9"
+  ],
+  [
+   "DINOv2: PRISM (end of video)",
+   "39.3",
+   "35.5",
+   "21.5"
+  ]
+ ],
+ "det": [
+  [
+   "Next-step mismatch (PREGO-style)",
+   "50.5",
+   "47.3",
+   "51.9",
+   "50.3"
+  ],
+  [
+   "Prototype threshold (EgoPED-style)",
+   "55.4",
+   "52.8",
+   "64.1",
+   "53.8"
+  ],
+  [
+   "Surprise only",
+   "51.9",
+   "49.4",
+   "54.7",
+   "51.8"
+  ],
+  [
+   "Prototype only",
+   "54.9",
+   "52.4",
+   "64.8",
+   "53.2"
+  ],
+  [
+   "Graph only",
+   "65.5",
+   "60.2",
+   "84.5",
+   "62.3"
+  ],
+  [
+   "Surprise + prototype",
+   "54.9",
+   "52.4",
+   "64.8",
+   "53.2"
+  ],
+  [
+   "All, equal weights",
+   "64.2",
+   "65.0",
+   "84.6",
+   "61.0"
+  ],
+  [
+   "PRISM, selected weights",
+   "65.1",
+   "64.9",
+   "86.4",
+   "61.7"
+  ]
+ ],
+ "eff": [
+  [
+   "DINOv2 ViT-S/14 encoder, int8",
+   "22.1 M",
+   "24.5 MB",
+   "45 ms"
+  ],
+  [
+   "Causal temporal transformer, int8",
+   "0.48 M",
+   "0.6 MB",
+   "0.02 ms"
+  ]
+ ]
+}
