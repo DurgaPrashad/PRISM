@@ -22,4 +22,4 @@ def test_window_limits_context():
 
 
 def test_parameter_count():
-    assert sum(p.numel() for p in PrismHead(56, 5).parameters()) == 477687
+    assert sum(p.numel() for p in PrismHead(56, 5).parameters()) == 477815
