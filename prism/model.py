@@ -6,6 +6,19 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
+class ChannelDrop(nn.Module):
+    """Dropout with one mask per sequence: removes whole channels, so no single cue can be memorised."""
+
+    def __init__(self, p):
+        super().__init__()
+        self.p = p
+
+    def forward(self, x):
+        if not self.training or self.p == 0:
+            return x
+        return x * (torch.rand(x.shape[0], 1, x.shape[2], device=x.device) >= self.p) / (1 - self.p)
+
+
 class CausalBlock(nn.Module):
     """Pre-norm transformer block with causal, windowed attention and ALiBi distance bias."""
 
@@ -14,8 +27,8 @@ class CausalBlock(nn.Module):
         self.h, self.window = heads, window
         self.n1, self.n2 = nn.LayerNorm(d), nn.LayerNorm(d)
         self.qkv, self.out = nn.Linear(d, 3 * d), nn.Linear(d, d)
-        self.ff = nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Dropout(drop), nn.Linear(2 * d, d))
-        self.drop = nn.Dropout(drop)
+        self.ff = nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), ChannelDrop(drop), nn.Linear(2 * d, d))
+        self.drop = ChannelDrop(drop)
         slopes = [2 ** (-2 * (i + 1)) for i in range(heads)]
         self.register_buffer("slopes", torch.tensor(slopes).view(1, heads, 1, 1))
 
@@ -28,7 +41,7 @@ class CausalBlock(nn.Module):
         blocked = (dist < 0) | (dist >= self.window)
         a = q @ k.transpose(-2, -1) / math.sqrt(D // self.h) + bias
         a = a.masked_fill(blocked, -1e4).softmax(-1)
-        y = (self.drop(a) @ v).transpose(1, 2).reshape(B, T, D)
+        y = (a @ v).transpose(1, 2).reshape(B, T, D)
         x = x + self.drop(self.out(y))
         return x + self.drop(self.ff(self.n2(x)))
 
@@ -50,7 +63,7 @@ class PrismHead(nn.Module):
         self.inp = nn.Linear(d_in, d)
         self.inp_c = nn.Linear(d_in, d) if center else None
         self.time = nn.Linear(2, d) if clock else None
-        self.idrop = nn.Dropout(drop)
+        self.idrop = ChannelDrop(drop)
         self.blocks = nn.ModuleList([CausalBlock(d, heads, window, drop) for _ in range(layers)])
         self.norm = nn.LayerNorm(d)
         self.step = nn.Linear(d, n_steps + 1)  # index 0 = background

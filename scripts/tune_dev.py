@@ -13,7 +13,7 @@ C = Corpus("datasets", lambda k: np.load(f"{sys.argv[1]}/{k}.npy").astype(np.flo
 F, dev, _ = C.folds()
 allx = np.concatenate([C.rec[k]["x"] for f in F for k in f]); mu, sd = allx.mean(0), allx.std(0) + 1e-6
 base = M.PrismHead
-V = [("masked loss only", dict(center=False, clock=False), 500), ("+ causal centring", dict(clock=False), 500), ("+ clock", {}, 500), ("+ clock, 1000 it", {}, 1000), ("+ clock, d=64, drop .5", dict(d=64, drop=.5), 500)]
+V = [("no centring, no clock", dict(center=False, clock=False), 500), ("+ centring", dict(clock=False), 500), ("+ centring + clock", {}, 500), ("+ both, 1000 it", {}, 1000), ("+ both, d=64, drop .5", dict(d=64, drop=.5), 500), ("+ both, drop .6", dict(drop=.6), 800)]
 for name, kw, it in V:
     X.PrismHead = lambda a, b, kw=kw: base(a, b, **kw)
     o = []
