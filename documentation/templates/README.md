@@ -70,11 +70,13 @@ python scripts/infer_video.py --sample                          # a real test re
 python scripts/infer_video.py --video my_video.mp4 --task Ramen
 ```
 
-It prints the four stages: ViT embeddings, activity, executed steps, procedural errors.
+It prints the four stages: ViT embeddings, activity, executed steps, procedural errors. For the sample recording (shortened, `!` marks a flagged step):
 
 ```
 {{SAMPLE_OUT}}
 ```
+
+The real recording has two omitted steps. PRISM finds the missing cooking spray, misses the other one, and wrongly lists four steps that it failed to recognize.
 
 ### Python API
 
@@ -97,6 +99,7 @@ python scripts/extract_features.py features          # streams the videos, keeps
 python scripts/run_experiments.py --feats features --name dinov2 --out results
 python scripts/symbolic_benchmark.py
 python scripts/export_deploy.py results/dinov2_fold0.pt features models
+cp models/prism_head.onnx frontend/public/models/ && cp models/model.json frontend/public/data/
 ```
 
 ## Tests
@@ -105,6 +108,8 @@ python scripts/export_deploy.py results/dinov2_fold0.pt features models
 python -m pytest
 cd frontend && npm test && npm run build
 ```
+
+All checks: [documentation/TEST_REPORT.md](documentation/TEST_REPORT.md). All changes: [documentation/CHANGES.md](documentation/CHANGES.md).
 
 ## Structure
 

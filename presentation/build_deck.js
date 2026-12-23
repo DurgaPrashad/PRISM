@@ -11,8 +11,8 @@ const p = new pptx(), C = p.SchemeColor;
 p.layout = "LAYOUT_WIDE"; p.title = "PRISM"; p.author = "Durga Prashad"; p.theme = { headFontFace: "Calibri", bodyFontFace: "Calibri" };
 const num = { x: 12.3, y: 6.98, w: 0.6, h: 0.3, fontSize: 11, color: C.accent4, align: "right" };
 p.defineSlideMaster({ title: "Dark", background: { color: C.text2 }, objects: [
-  { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 1.55, w: 7.4, h: 2.1, fontSize: 40, bold: true, color: C.background1, align: "left", valign: "top", margin: 0 }, text: "" } },
-  { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.8, w: 7.2, h: 2.4, fontSize: 18, color: C.background1, align: "left", valign: "top", margin: 0 }, text: "" } }] });
+  { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 1.35, w: 7.4, h: 2.9, fontSize: 38, bold: true, color: C.background1, align: "left", valign: "top", margin: 0 }, text: "" } },
+  { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.6, w: 7.2, h: 1.6, fontSize: 18, color: C.background1, align: "left", valign: "top", margin: 0 }, text: "" } }] });
 p.defineSlideMaster({ title: "Content", background: { color: C.background1 }, slideNumber: num, objects: [
   { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.4, w: 12.1, h: 1.0, fontSize: 32, bold: true, color: C.text2, align: "left", valign: "middle", margin: 0 }, text: "" } },
   { text: { text: "PRISM", options: { x: 0.6, y: 6.98, w: 3, h: 0.3, fontSize: 11, color: C.accent4, margin: 0 } } }] });
@@ -46,11 +46,11 @@ s = S(6, "Method"); img(s, FIG("error_score"), 0.5, 1.45, 7.7, 3.3, "Error score
 card(s, 0.6, 5.0, 12.1, 1.75); tx(s, [{ text: "Worked example, not a PRISM result: ", options: { bold: true } }, { text: T[6].ex }], { x: 0.85, y: 5.0, w: 11.6, h: 1.75, valign: "middle" });
 // 8 data
 s = S(7, "Evidence"); T[7].stats.forEach(([n, l], i) => { const y = 1.65 + i * 1.28; tx(s, fill(n), { x: 0.6, y, w: 2.2, h: 1.0, fontSize: 44, bold: true, color: C.accent1, valign: "middle" }); tx(s, fill(l), { x: 2.9, y, w: 3.4, h: 1.0, valign: "middle" }); });
-card(s, 6.9, 1.65, 5.8, 4.95); tx(s, "How we test", { x: 7.2, y: 1.85, w: 5.2, h: 0.4, fontSize: 20, bold: true, color: C.text2 }); list(s, T[7].list, { x: 7.2, y: 2.4, w: 5.2, h: 4.1 }); ref(s, T[7].ref);
+card(s, 6.9, 1.65, 5.8, 4.4); tx(s, "How we test", { x: 7.2, y: 1.85, w: 5.2, h: 0.4, fontSize: 20, bold: true, color: C.text2 }); list(s, T[7].list, { x: 7.2, y: 2.4, w: 5.2, h: 4.1 }); ref(s, T[7].ref);
 // 9 results
 s = S(8, "Evidence"); const L = [["Next-step mismatch (PREGO-style)", M.DetPrego], ["Prototype threshold (EgoPED-style)", M.DetEgoped], ["Surprise only", M.DetSeq], ["Prototype only", M.DetProto], ["Graph only", M.DetGraph], ["PRISM", M.DetAUC]].reverse();
 s.addChart(p.ChartType.bar, [{ name: "AUROC", labels: L.map((x) => x[0]), values: L.map((x) => +x[1]) }], { x: 0.5, y: 1.45, w: 7.4, h: 4.9, barDir: "bar", chartColors: ["E8A33D", "2F5D8C", "2F5D8C", "2F5D8C", "A9B7C8", "A9B7C8"], barGapWidthPct: 45, showTitle: true, title: "Wrong step vs. correct step, AUROC % (50 = chance)", titleFontSize: 14, titleColor: "14213A", titleFontFace: "+mn-lt", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0", dataLabelFontSize: 14, dataLabelColor: "14213A", dataLabelFontFace: "+mn-lt", catAxisLabelFontSize: 13, catAxisLabelColor: "14213A", catAxisLabelFontFace: "+mn-lt", valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 100, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false, altText: "AUROC by method" });
 list(s, T[8].list, { x: 8.3, y: 1.65, w: 4.4, h: 4.9, fontSize: 17 });
 // 10 app + conclusion
-s = S(9, "Evidence"); img(s, SHOT("dashboard"), 0.6, 1.5, 6.9, 5.2, "PRISM website after an analysis"); T[9].blocks.forEach(([h, a], i) => { const y = 1.5 + i * 1.78; tx(s, h, { x: 7.9, y, w: 4.8, h: 0.38, fontSize: 20, bold: true, color: C.text2 }); list(s, a, { x: 7.9, y: y + 0.44, w: 4.8, h: 1.3, fontSize: 15 }); });
+s = S(9, "Evidence"); img(s, SHOT("app"), 0.6, 1.5, 6.9, 4.7, "PRISM website after an analysis"); T[9].blocks.forEach(([h, a], i) => { const y = 1.5 + i * 1.78; tx(s, h, { x: 7.9, y, w: 4.8, h: 0.38, fontSize: 20, bold: true, color: C.text2 }); list(s, a, { x: 7.9, y: y + 0.44, w: 4.8, h: 1.3, fontSize: 15 }); });
 (async () => { const f = path.join(__dirname, "PRISM_Presentation.pptx"); await p.writeFile({ fileName: f }); await applyTheme(f, THEME); })();

@@ -93,11 +93,11 @@ A=\lambda_1\phi_1(S)+\lambda_2\phi_2(D)+\lambda_3V,\quad \textstyle\sum_i\lambda
 \end{equation}
 The weights are selected on development videos from a grid with step 0.1. Every term now has a direct reading: $\phi_2=0.95$ means that the step looks less normal than about 95\% of correct steps.
 
-\para{Limit.} An alarm is raised if $A\ge\tau$. For an allowed false-alarm rate $\alpha$, $\tau$ is the $\lceil(n+1)(1-\alpha)\rceil$-th smallest calibration score. This is split conformal prediction~\cite{lei2018conformal}: if calibration and test segments are exchangeable and scores have no ties, a correct step triggers an alarm with probability at most about $\alpha$. No erroneous video is needed to set $\tau$.
+\para{Limit.} An alarm is raised if $A\ge\tau$. For an allowed false-alarm rate $\alpha$, $\tau$ is the $\lceil(n+1)(1-\alpha)\rceil$-th smallest calibration score. This is split conformal prediction~\cite{lei2018conformal}: if calibration and test segments are exchangeable and scores have no ties, a correct step triggers an alarm with probability at most about $\alpha$. No erroneous video is needed to set $\tau$. The application additionally shows every graph violation, whatever its score.
 
 \para{Omitted steps} are the steps of the graph that are not in the decoded sequence at the end of the video. During the video, an early step already points to the prerequisite that has not been seen.
 
-\subsection{Explanations}
+\subsection{Explanations}\label{sec:expl}
 The category follows from the terms: \emph{omitted}, \emph{out of order} and \emph{repeated} come from the graph. An alarm without a graph violation is a \emph{wrong action}: the step looks abnormal (high $\phi_2$) or does not fit the moment (high $\phi_1$). A sentence is composed from the values, for example the name of the unmet prerequisite, the expected step $\arg\max_yq_{s-1}(y)$ and the percentile $\phi_2$. The text cannot contradict the decision because both use the same numbers.
 
 For visual evidence we use that the second half of $x_t$ is an average of patch tokens. Let $w_y$ be the mean patch feature of step $y$ in correct videos minus the mean over all steps. The map

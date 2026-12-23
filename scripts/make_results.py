@@ -103,7 +103,7 @@ a.axvline(50, color=NAVY, lw=.8, ls="--"); a.text(50.4, -.95, "chance", fontsize
 save(f, "result_auroc")
 f, a = plt.subplots(figsize=(3.4, 2.1))
 al = [.05, .1, .2, .3]; y = np.array([get(D, "conformal", str(x), "fpr_normal") * 100 for x in al])
-a.plot([0, 35], [0, 35], color=GREY, ls="--", lw=1); a.text(27, 23, "target", color="#55637A", fontsize=7)
+a.plot([0, 35], [0, 35], color=GREY, ls="--", lw=1); a.text(12, 20, "target", color="#55637A", fontsize=7)
 a.errorbar(np.array(al) * 100, y.mean(1), yerr=y.std(1), color=STEEL, marker="o", ms=4, lw=1.4, capsize=2); a.set_xlabel("Allowed false-alarm rate $\\alpha$ (%)"); a.set_ylabel("Measured on held-out\nnormal videos (%)"); a.set_xlim(0, 35); a.set_ylim(0)
 save(f, "result_conformal")
 num = lambda s: s.split("{\\scriptsize")[0]

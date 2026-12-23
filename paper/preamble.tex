@@ -15,7 +15,8 @@
 \newcommand{\para}[1]{\smallskip\noindent\textbf{#1}}
 \setlist{nosep,leftmargin=1.2em}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}\setlength{\floatsep}{8pt}\setlength{\intextsep}{8pt}\setlength{\dbltextfloatsep}{10pt}
-\graphicspath{{../assets/figures/}{../assets/screenshots/}}
+\graphicspath{{figures/}}
 \SetAlFnt{\footnotesize}\SetAlCapFnt{\small}\SetAlCapNameFnt{\small}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1.tex }\makeatother
 \frenchspacing
 \input{generated/macros}

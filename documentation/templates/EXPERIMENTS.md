@@ -20,6 +20,8 @@ All numbers are produced by `scripts/run_experiments.py`, `scripts/symbolic_benc
 {{T_CONF}}
 
 ## Step recognition
+The first five rows use EgoVLP features (TimeSformer-B), the last five DINOv2 ViT-S/14 features.
+
 {{T_TAS}}
 
 ## Unseen recipe

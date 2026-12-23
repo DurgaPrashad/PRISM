@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>PRISM commands</title>
+<style>
+@page{size:A4;margin:13mm 17mm}body{font:11pt/1.38 "Liberation Sans",Arial,sans-serif;color:#14213A;margin:0}
+h1{font-size:23pt;margin:14px 0 4px}h2{font-size:14.5pt;margin:14px 0 4px;color:#0F2038;break-after:avoid}p{margin:5px 0}
+pre{font:9.6pt/1.42 "DejaVu Sans Mono",monospace;background:#F1F5F9;border-radius:5px;padding:7px 12px;margin:6px 0;white-space:pre-wrap;break-inside:avoid}
+code{font:9.6pt "DejaVu Sans Mono",monospace}table{border-collapse:collapse;width:100%;margin:6px 0;break-inside:avoid}td,th{border-bottom:1px solid #B9C6D6;text-align:left;padding:5px 8px 5px 0;vertical-align:top}
+a{color:#2F5D8C}section{break-inside:avoid}
+</style>
+<img src="../assets/logo/prism_logo.svg" height="46" alt="PRISM">
+<h1>Commands to run PRISM</h1>
+<p>Intelligent human activity understanding and procedural error detection using Vision Transformers.<br>Durga Prashad</p>
+<table><tr><td>Live website</td><td><a href="https://prism-vit.vercel.app">https://prism-vit.vercel.app</a></td></tr><tr><td>Source code</td><td><a href="https://github.com/DurgaPrashad/PRISM">https://github.com/DurgaPrashad/PRISM</a></td></tr><tr><td>Needed</td><td>Git, Node.js 20 or newer, Python 3.10 or newer. No GPU.</td></tr></table>
+<section><h2>1. Get the code</h2><pre>git clone https://github.com/DurgaPrashad/PRISM.git
+cd PRISM</pre></section>
+<section><h2>2. Run the website</h2><pre>cd frontend
+npm install
+npm run dev</pre><p>Open <code>http://localhost:3000</code>, choose <b>Analyze</b>, open the Microwave Egg Sandwich example and press <b>Analyze</b>. The first run downloads the Vision Transformer (24 MB). A 7-minute video took about 2 minutes in our test. Stop the server with Ctrl+C.</p></section>
+<section><h2>3. Analyze one video in the terminal</h2><p>From the <code>PRISM</code> folder:</p><pre>python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/infer_video.py --sample</pre><p>On Windows the second line is <code>.venv\Scripts\activate</code>. The sample is a real test recording. For your own video:</p><pre>python scripts/infer_video.py --video my_video.mp4 --task "Ramen"</pre><p>Recipes: Microwave Egg Sandwich, Breakfast Burritos, Cucumber Raita, Ramen, Spiced Hot Chocolate.</p></section>
+<section><h2>4. Run the API</h2><pre>uvicorn backend.app:app --port 8000</pre><p>Test page: <code>http://localhost:8000/docs</code>. In a second terminal:</p><pre>curl http://localhost:8000/health
+curl -F "file=@my_video.mp4" -F "task=Ramen" http://localhost:8000/analyze
+curl http://localhost:8000/jobs/JOB_ID</pre><p>Replace <code>JOB_ID</code> with the id from the second command.</p></section>
+<section><h2>5. Run the tests</h2><pre>pip install -r requirements-train.txt
+python -m pytest
+cd frontend
+npm test
+npm run build</pre></section>
+<section><h2>6. Train again and repeat the experiments (optional)</h2><p>Takes several hours on a CPU and streams the videos from the internet.</p><pre>python scripts/extract_features.py features
+python scripts/run_experiments.py --feats features --name dinov2 --out results
+python scripts/symbolic_benchmark.py
+python scripts/export_deploy.py results/dinov2_fold0.pt features models
+cp models/prism_head.onnx frontend/public/models/
+cp models/model.json frontend/public/data/</pre></section>
+<section><h2>7. Rebuild the paper and documents (optional)</h2><p>Needs LaTeX.</p><pre>sh scripts/build_paper.sh
+python scripts/render_docs.py</pre></section>
+<section><h2>8. Save changes and publish</h2><p>Vercel publishes every push to <code>main</code>.</p><pre>git add .
+git commit -m "Describe the change"
+git push origin main</pre></section>
+<section><h2>If something fails</h2><table><tr><th>Message</th><th>What to do</th></tr>
+<tr><td>Video cannot be decoded</td><td><code>ffmpeg -i in.mov -c:v libx264 -an out.mp4</code></td></tr>
+<tr><td>Port already in use</td><td><code>npm run dev -- -p 3001</code> or <code>--port 8001</code></td></tr>
+<tr><td>Model download fails</td><td>Check that huggingface.co opens in your browser, then try again.</td></tr>
+<tr><td>Analysis is slow</td><td>Use Chrome or Edge and keep the tab open.</td></tr></table></section>

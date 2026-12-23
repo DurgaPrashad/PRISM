@@ -3,10 +3,10 @@
 \para{Dataset.} CaptainCook4D~\cite{peddi2024cc4d} contains 384 egocentric recordings (94.5 hours) of 24 recipes with step times, error annotations and task graphs. We use the five recipes chosen by GTG2Vid~\cite{lee2025gtg}: Microwave Egg Sandwich, Breakfast Burritos, Cucumber Raita, Ramen and Spiced Hot Chocolate. They comprise 39 correct and 48 erroneous recordings, 56 steps and \Frames{} sampled frames. Table~\ref{tab:data} lists related datasets.
 
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{3.4pt}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{llrc}
 \toprule
-Dataset & Activity & Size & Used here\\
+Dataset & Activity & Size & Used\\
 \midrule
 CaptainCook4D~\cite{peddi2024cc4d} & cooking & 384 videos, 94.5 h & \checkmark\\
 EgoPER~\cite{lee2024egoper} & cooking & 386 videos, 28 h & --\\
@@ -47,14 +47,14 @@ accuracy is $(TP{+}TN)/(TP{+}FP{+}FN{+}TN)$ and the false-positive rate is $FP/(
 
 \subsection{Is a Step Wrong?}
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\centering\scriptsize\setlength{\tabcolsep}{1.9pt}
 \begin{tabular}{lccccc}
 \toprule
  & \multicolumn{4}{c}{DINOv2 ViT-S} & \scriptsize EgoVLP\\
 \cmidrule(lr){2-5}
 Score & AUROC & AUPRC & Order & Wrong & AUROC\\
 \midrule
-\input{generated/det}
+\tabinput{generated/det}
 \bottomrule
 \end{tabular}
 \caption{Error detection with known step boundaries (\%). \emph{Order} and \emph{Wrong}: AUROC for steps annotated only with order errors, and for steps with preparation, measurement, technique, timing or temperature errors. \Base\% of the test steps contain an error.}
@@ -73,15 +73,15 @@ We first give the true step boundaries, which isolates the error detector (Table
 \para{What does not work.} Order errors are separated with \DetOrder\% AUROC, wrong actions only with \DetExec\%. Even this second value is helped by the graph, because many wrong actions also violate the order. The appearance term alone reaches \DetExecProto\% on them, barely above chance. A frame every two seconds, described by a global feature, rarely shows a wrong amount or a wrong tool. This agrees with the low scores that supervised models obtain on this dataset~\cite{peddi2024cc4d}.
 
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\centering\footnotesize\setlength{\tabcolsep}{6pt}
 \begin{tabular}{lcccc}
 \toprule
-Alarm rule & Prec. & Rec. & F1 & FPR, correct videos\\
+Alarm rule & Prec. & Rec. & F1 & FPR\\
 \midrule
-\input{generated/conf}
+\tabinput{generated/conf}
 \bottomrule
 \end{tabular}
-\caption{Alarms with known boundaries (\%). The last column is the share of steps in held-out correct videos that raise an alarm.}
+\caption{Alarms with known boundaries (\%). FPR is the share of steps in held-out correct videos that raise an alarm.}
 \label{tab:conf}
 \end{table}
 \begin{figure}[t]
@@ -100,7 +100,7 @@ Alarm rule & Prec. & Rec. & F1 & FPR, correct videos\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
 Decoder & F1@.5 & Acc & Edit & F1@.5 & Acc & Edit\\
 \midrule
-\input{generated/tas}
+\tabinput{generated/tas}
 \bottomrule
 \end{tabular}
 \caption{Step recognition on held-out videos (\%).}
@@ -112,14 +112,14 @@ The activity, that is, the recipe, is recognized in \ActAcc\% of the videos (cha
 
 \para{Unseen recipes.} We removed one recipe from training and described its steps only by the mean embedding of its few correct videos (Table~\ref{tab:loro}). On average the embedding of the temporal transformer transfers better than the raw ViT feature (\LoroZ\% against \LoroRaw\%) although it has never seen the recipe. The gain over the majority class (\LoroMaj\%) is small, however, and for Ramen all variants stay below it. Generalization to new procedures remains open.
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\centering\scriptsize\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{lcccccc}
 \toprule
  & & & \multicolumn{3}{c}{DINOv2 ViT-S} & \scriptsize EgoVLP\\
 \cmidrule(lr){4-6}
 Held-out recipe & Videos & Maj. & ViT & $z$ & $z$+graph & $z$\\
 \midrule
-\input{generated/loro}
+\tabinput{generated/loro}
 \bottomrule
 \end{tabular}
 \caption{Recipes never seen in training. \emph{Videos}: correct videos used to describe the steps. Frame accuracy (\%). \emph{Maj.}: always predicting the most frequent label.}
@@ -134,7 +134,7 @@ When PRISM must find the steps itself, the frame-level AUROC falls to \EAUC\% an
 \toprule
 A step is reported as omitted if & Prec. & Rec. & F1\\
 \midrule
-\input{generated/omission}
+\tabinput{generated/omission}
 \bottomrule
 \end{tabular}
 \caption{Omitted steps, fully automatic (\%). \OmPrev\% of all recipe steps in the test videos are omitted.}
@@ -146,12 +146,12 @@ A step is reported as omitted if & Prec. & Rec. & F1\\
 \centering\footnotesize
 \begin{tabular}{lcccc}
 \toprule
-Rule & Prec. & Rec. & F1 & FPR, correct videos\\
+Rule & Prec. & Rec. & F1 & FPR\\
 \midrule
-\input{generated/symbolic}
+\tabinput{generated/symbolic}
 \bottomrule
 \end{tabular}
-\caption{Order errors from annotated steps, 24 recipes, \SymEv{} steps (\%).}
+\caption{Order errors from annotated steps, 24 recipes, \SymEv{} steps (\%). FPR is measured on correct recordings.}
 \label{tab:sym}
 \end{table}
 
@@ -160,9 +160,9 @@ Rule & Prec. & Rec. & F1 & FPR, correct videos\\
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lccc}
 \toprule
-Vision Transformer & Input per step & Parameters & CPU time\\
+Vision Transformer & Input & Param. & Time\\
 \midrule
-DINOv2 ViT-S/14, int8 (default) & 1 frame & 22.1\,M & 60\,ms\\
+DINOv2 ViT-S/14 (default) & 1 frame & 22.1\,M & 60\,ms\\
 TimeSformer-B & 8 frames & 121.3\,M & 1771\,ms\\
 VideoMAE-B & 16 frames & 86.2\,M & 1469\,ms\\
 \bottomrule
@@ -174,17 +174,16 @@ Table~\ref{tab:vit} compares the available backbones. \begin{table}[t]
 \centering\footnotesize
 \begin{tabular}{lccc}
 \toprule
-Component & Parameters & Storage & CPU time per frame\\
+Component & Param. & Storage & Time\\
 \midrule
-\input{generated/eff}
+\tabinput{generated/eff}
 \bottomrule
 \end{tabular}
-\caption{Cost of the deployed models, ONNX Runtime with \Threads{} CPU threads.}
+\caption{Cost of the deployed models per frame, ONNX Runtime with \Threads{} CPU threads.}
 \label{tab:eff}
 \end{table}
 \begin{figure*}[t]
-\centering\includegraphics[width=.8\textwidth]{dashboard}
-\caption{The PRISM website after analyzing a test recording in the browser. Flagged steps are amber. The panel on the right states the reason for the selected step.}
-\label{fig:app}
+\centering\includegraphics[width=\textwidth]{dashboard}
+\caption{The PRISM website after analyzing a test recording in the browser. Left: video with the evidence map of Sec.~\ref{sec:expl} and the reason for the selected step. Right: decoded steps, flagged ones in amber, and possibly omitted steps. Of the listed steps, only the cooking spray was really omitted.}\label{fig:app}
 \end{figure*}
-One frame costs \Macs\,G multiply-accumulate operations and \LatEnc\,ms on \Threads{} CPU threads (Table~\ref{tab:eff}). As one frame covers two seconds, this is about \Rtf{} times faster than real time. The process uses \MemMB\,MB of memory. The website (Fig.~\ref{fig:app}) runs both models in the browser with WebAssembly. The video never leaves the user's device and no inference server is needed. A Python service offers the same analysis over HTTP. Both implementations share one test fixture and give the same decisions on it.
+One frame costs \Macs\,G multiply-accumulate operations and \LatEnc\,ms on \Threads{} CPU threads (Table~\ref{tab:eff}). As one frame covers two seconds, this is about \Rtf{} times faster than real time. The process uses \MemMB\,MB of memory. The website (Fig.~\ref{fig:app}) runs both models in the browser with WebAssembly. In a test on the public website one frame took about 0.3\,s. The video never leaves the user's device and no inference server is needed. A Python service offers the same analysis over HTTP. Both implementations share one test fixture and give the same decisions on it.
