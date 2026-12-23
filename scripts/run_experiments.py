@@ -24,19 +24,25 @@ def train(C, ids, mu, sd, iters, seed, tasks=None):
     opt = torch.optim.AdamW(m.parameters(), 1e-3, weight_decay=0.05)
     sch = torch.optim.lr_scheduler.OneCycleLR(opt, 2e-3, total_steps=iters, pct_start=0.1)
     X = {k: torch.tensor((C.rec[k]["x"] - mu) / sd, dtype=torch.float32) for k in ids}
+    M = {k: torch.zeros(len(C.classes) + 1, dtype=torch.bool) for k in ids}
+    for k in ids:
+        M[k][C.local(k)] = True
     L = 192
     m.train()
     for it in range(iters):
-        bx, by, bn, bt = [], [], [], []
-        for k in r.choice(ids, 6):
+        b = [[] for _ in range(7)]
+        for k in r.choice(ids, 8):
             v, T = C.rec[k], len(C.rec[k]["y"])
-            sp = r.uniform(0.75, 1.33)
-            a = r.integers(0, max(1, T - int(L * sp)) + 1)
-            ix = np.clip((a + np.arange(L) * sp).astype(int), 0, T - 1)
-            bx.append(X[k][ix] + 0.1 * torch.randn(L, 768)); by.append(v["y"][ix]); bn.append(v["next"][ix])
-            bt.append(C.tasks.index(v["task"]))
-        out = m(torch.stack(bx))
-        loss = loss_fn(out, torch.tensor(np.stack(by)), torch.tensor(np.stack(bn)), torch.tensor(bt))
+            ix = np.clip(np.arange(0, T, r.uniform(0.75, 1.33)).astype(int), 0, T - 1)  # speed change
+            x = X[k][ix][None]
+            xc, tm = m.prepare(x)
+            a = r.integers(0, max(1, len(ix) - L) + 1)
+            w = np.clip(np.arange(a, a + L), 0, len(ix) - 1)
+            nz = 0.1 * torch.randn(L, x.shape[-1])
+            for q, z in zip(b, (x[0, w] + nz, xc[0, w] + nz, tm[0, w], torch.tensor(v["y"][ix][w]), torch.tensor(v["next"][ix][w]), torch.tensor(C.tasks.index(v["task"])), M[k])):
+                q.append(z)
+        x, xc, tm, y, nx, tk, mk = map(torch.stack, b)
+        loss = loss_fn(m.core(x, xc, tm), y, nx, tk, mk)
         opt.zero_grad(); loss.backward()
         torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0)
         opt.step(); sch.step()
@@ -73,7 +79,7 @@ def gtsegs(C, k):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--feats"); ap.add_argument("--name"); ap.add_argument("--out", default="results")
-    ap.add_argument("--data", default="datasets"); ap.add_argument("--iters", type=int, default=1200)
+    ap.add_argument("--data", default="datasets"); ap.add_argument("--iters", type=int, default=500)
     ap.add_argument("--stride", type=int, default=1); ap.add_argument("--suffix", default="")
     ap.add_argument("--folds", type=int, default=5); ap.add_argument("--loro", type=int, default=1)
     A = ap.parse_args()

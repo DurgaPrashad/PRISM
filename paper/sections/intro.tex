@@ -1,0 +1,23 @@
+\section{Introduction}
+Many everyday and professional tasks are procedures: assembling a product, preparing a sample, following a recipe. People skip steps, swap them, or carry them out badly. A system that watches the work and warns in time needs two abilities at once. It must understand the activity, that is, recognize which step is being performed. It must also judge whether that step is right at this moment.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{reasoning}
+\caption{Procedural reasoning in PRISM. A task graph stores which steps must come first. An executed sequence is compared with it, which exposes steps that are out of order, missing or repeated.}
+\label{fig:reason}
+\end{figure}
+
+Vision transformers~\cite{dosovitskiy2021vit,bertasius2021timesformer,arnab2021vivit,tong2022videomae} have become a strong basis for recognizing activities. Recognition alone does not reveal mistakes, however. A wrong step often looks like a perfectly normal step carried out at the wrong time, or like the right step with a small deviation.
+
+\para{Problem statement.} Given a video of a person performing a known procedure and the task graph of that procedure, we want to (i)~label every moment with a step or background, (ii)~decide for each executed step whether it is acceptable, (iii)~name the kind of error, and (iv)~explain the decision. Only correct executions are available for training, because the possible mistakes cannot all be recorded in advance~\cite{flaborea2024prego,lee2024egoper,lee2025gtg}.
+
+\para{Limits of existing systems.} Three recent works are closest to ours. PREGO~\cite{flaborea2024prego} detects mistakes online by comparing the recognized action with one anticipated by a language model. It gives no reason beyond the mismatch, and it treats every unexpected but legal order as a mistake. EgoPED~\cite{lee2024egoper} compares frames with learned step prototypes, which finds unusual appearance but not wrong order. GTG2Vid~\cite{lee2025gtg} aligns the video with a generalized task graph and recognizes error types. Its alignment needs the full video, and its graph encodes only legal orders.
+
+\para{Objectives and contributions.} PRISM (Procedural Recognition and Intelligent Step Monitoring) combines these lines of work in a light, causal and explainable system. Our contributions are:
+\begin{itemize}
+\item A \emph{causal graph-constrained beam filter} that uses the task graph as a soft constraint. It reports steps online and can still show a wrong order when the visual evidence for it is strong.
+\item A \emph{calibrated error score} that joins next-step surprise, distance to normal prototypes and graph violations. Its limit is a conformal quantile computed on correct videos only.
+\item A \emph{late-step rule} for symbolic checking. On ground-truth steps of all 24 CaptainCook4D recipes it raises the F1 score for order errors from \SymEarly\% to \SymLate\%.
+\item \emph{Explanations} built from the same quantities that produce the decision, with a region map from the transformer's patch tokens.
+\item An evaluation on real mistakes that includes negative results, and an open implementation that runs in a web browser without a server.
+\end{itemize}

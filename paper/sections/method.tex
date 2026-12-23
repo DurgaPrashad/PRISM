@@ -1,0 +1,107 @@
+\section{Proposed Method}
+\begin{figure*}[t]
+\centering\includegraphics[width=.93\textwidth]{architecture}
+\caption{PRISM. A frozen vision transformer encodes sampled frames. A causal temporal transformer predicts the activity, the current step, the next step and an embedding. A beam filter combines the step probabilities with the task graph. Each decoded step receives an error score with a calibrated limit, and an explanation.}
+\label{fig:arch}
+\end{figure*}
+\para{Notation.} A video is sampled every $\Delta=2$\,s into frames $I_1,\dots,I_T$. The procedure has steps $\mathcal S=\{1,\dots,S\}$ and a directed acyclic graph with direct prerequisites $\mathcal P(s)\subset\mathcal S$. Label $0$ is background. The output is a label $\hat y_t\in\{0\}\cup\mathcal S$ per frame, and a score, a category and an explanation per executed step.
+
+\subsection{Vision Transformer Features}
+Each frame is resized to $224\times224$ and split into $N=256$ patches of $14\times14$ pixels. DINOv2 ViT-S/14~\cite{oquab2024dinov2} maps them to a class token $c_t$ and patch tokens $p_{t,1},\dots,p_{t,N}\in\mathbb R^{384}$ through 12 layers of self-attention
+\begin{equation}
+\mathrm{Att}(Q,K,V)=\mathrm{softmax}\!\left(QK^\top/\sqrt{d_k}\right)V,
+\end{equation}
+where $Q$, $K$ and $V$ are linear projections of the tokens and $d_k$ is the size of a key. The frame feature joins global and spatially averaged content,
+\begin{equation}
+x_t=\Big[c_t\,;\,\tfrac1N\textstyle\sum_i p_{t,i}\Big]\in\mathbb R^{768}.
+\end{equation}
+The encoder stays frozen. Fine-tuning it on about \NTrain{} training videos would overfit, and a frozen encoder can be shared by all procedures. We chose it over clip-based transformers because one frame every two seconds costs \Macs\,G multiply-accumulate operations, and its weights are available under a permissive license.
+
+\subsection{Activity and Step Recognition}
+\begin{figure}[t]
+\centering\includegraphics[width=.86\linewidth]{causal_attention}
+\caption{Causal temporal attention. Each frame attends to itself and to earlier frames within a window.}
+\label{fig:causal}
+\end{figure}
+Features are projected to $d$ dimensions and passed to $L$ transformer layers with causal attention (Fig.~\ref{fig:causal}). For attention head $h$ the weight between a query frame $t$ and a key frame $u$ is
+\begin{equation}
+a^{h}_{t,u}\propto
+\begin{cases}
+\exp\!\big(q_t^\top k_u/\sqrt{d_k}-m_h(t-u)\big),& 0\le t-u<W\\
+0,&\text{otherwise,}
+\end{cases}
+\end{equation}
+with slope $m_h=2^{-2h}$ (a distance bias as in ALiBi~\cite{press2022alibi}) and window $W$. No future frame can influence the output at time $t$. From the resulting embedding $z_t$, linear heads predict step probabilities $p_t(y)$, probabilities $q_t(y)$ of the next different step, and activity probabilities $a_t$.
+
+The training loss over correct videos is
+\begin{equation}
+\mathcal L=\mathcal L_{\text{step}}+0.15\,\mathcal L_{\text{smooth}}+0.5\,\mathcal L_{\text{next}}+0.2\,\mathcal L_{\text{act}},
+\end{equation}
+where the first, third and fourth terms are cross-entropies (the first and third with label smoothing 0.1) and $\mathcal L_{\text{smooth}}$ is the truncated squared difference of neighboring log-probabilities from MS-TCN~\cite{farha2019mstcn}. The recipe is given at test time, as in~\cite{lee2025gtg}, and $p_t$, $q_t$ are renormalized over its steps.
+
+\subsection{Causal Graph-Constrained Beam Filter}
+Frame-wise labels flicker. We therefore track a set of hypotheses $h=(c,\ell,\mathcal D)$ with current label $c$, last step $\ell$ and set of started steps $\mathcal D$. At each frame a hypothesis keeps its label or switches, and its score grows by
+\begin{equation}
+\log p_t(c')-[c'\neq c]\big(\kappa+\rho\,u(c')+\rho\,r(c')\big),
+\label{eq:beam}
+\end{equation}
+where $c'$ is the new label, $\kappa$ the switching cost, $u(c')=1$ if a prerequisite of $c'$ is not in $\mathcal D$, and $r(c')=1$ if $c'$ is already in $\mathcal D$ and correct executions never repeat it. Returning to $\ell$ after background costs only $\kappa$. Algorithm~\ref{alg:beam} keeps the best $B=32$ hypotheses.
+
+The penalty $\rho$ is finite. With $\rho\to\infty$ the graph becomes a hard constraint: the decoder can then output only legal orders, and the evidence of a mistake disappears. The label of the best hypothesis at time $t$ is the \emph{online} output. Tracing back the best hypothesis at the last frame gives the \emph{end-of-video} output.
+
+\begin{algorithm}[t]
+\caption{Causal graph-constrained beam filter}\label{alg:beam}
+\KwIn{$\log p_t$, prerequisites $\mathcal P$, costs $\kappa,\rho$, beam $B$}
+$\mathcal H\leftarrow\{(0,0,\emptyset)\mapsto0\}$\;
+\For{$t=1,\dots,T$}{
+ $\mathcal H'\leftarrow\emptyset$\;
+ \ForEach{$(c,\ell,\mathcal D)\mapsto s$ in $\mathcal H$}{
+  keep $(c,\ell,\mathcal D)$ with $s+\log p_t(c)$\;
+  background $(0,\ell,\mathcal D)$ with $s+\log p_t(0)-\kappa$\;
+  \ForEach{$j$ among the 5 most likely steps, $j\ne c$}{
+   $\delta\leftarrow\kappa+[j\neq\ell]\,\rho\,(u(j)+r(j))$\;
+   step $(j,j,\mathcal D\cup\{j\})$ with $s+\log p_t(j)-\delta$\;
+  }
+ }
+ $\mathcal H\leftarrow$ best $B$ of $\mathcal H'$, maximum score per key\;
+ $\hat y_t\leftarrow$ label of the best hypothesis\;
+}
+\end{algorithm}
+
+\subsection{Procedural Error Detection}
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{error_score}
+\caption{Error score. Two raw terms are mapped to $[0,1]$ by their distribution on correct videos. The third is binary.}
+\label{fig:score}
+\end{figure}
+Consider an executed step $y$ on frames $[s,e)$. We compute three terms (Fig.~\ref{fig:score}).
+
+\para{Next-step surprise} measures disagreement with what the model expected just before the step began:
+\begin{equation}
+S=-\log q_{s-1}(y).
+\end{equation}
+\para{Prototype distance} measures deviation from normal appearance. For every step, k-means on the normalized embeddings of correct videos gives $K=2$ prototypes $c_{y,k}$, following the idea of EgoPED~\cite{lee2024egoper}. The distance averages the worse half $\mathcal W$ of the frames, so a short slip is not hidden by normal frames:
+\begin{equation}
+D=\frac1{|\mathcal W|}\sum_{t\in\mathcal W}\Big(1-\max_k \bar z_t^\top c_{y,k}\Big),\qquad \bar z_t=\frac{z_t}{\lVert z_t\rVert}.
+\end{equation}
+\para{Graph violation} is $V=1$ if the step is \emph{early} ($\mathcal P(y)\not\subseteq\mathcal D$), \emph{late} (a step that has $y$ as prerequisite was already executed) or \emph{repeated}, and $V=0$ otherwise. The late rule matters because annotators often mark the step that came too late, not the one that came too early.
+
+\para{Combined score.} Surprise and distance have different units. We replace each by its empirical distribution function on $n$ correct calibration segments, $\phi(v)=\#\{i:v_i\le v\}/(n+1)$, and combine
+\begin{equation}
+A=\lambda_1\phi_1(S)+\lambda_2\phi_2(D)+\lambda_3V,\quad \textstyle\sum_i\lambda_i=1.
+\label{eq:score}
+\end{equation}
+The weights are selected on development videos from a grid with step 0.1. Every term now has a direct reading: $\phi_2=0.95$ means that the step looks less normal than about 95\% of correct steps.
+
+\para{Limit.} An alarm is raised if $A\ge\tau$. For an allowed false-alarm rate $\alpha$, $\tau$ is the $\lceil(n+1)(1-\alpha)\rceil$-th smallest calibration score. This is split conformal prediction~\cite{lei2018conformal}: if calibration and test segments are exchangeable and scores have no ties, a correct step triggers an alarm with probability at most about $\alpha$. No erroneous video is needed to set $\tau$.
+
+\para{Missing steps} are the steps of the graph that are not in the decoded sequence at the end of the video. During the video, an early step already points to the prerequisite that has not been seen.
+
+\subsection{Explanations}
+The category follows from the terms: \emph{out of order}, \emph{repeated}, \emph{missing}, \emph{execution deviation} when $\phi_2\ge\phi_1$, and \emph{unexpected step} otherwise. A sentence is composed from the values, for example the name of the unmet prerequisite, the expected step $\arg\max_yq_{s-1}(y)$ and the percentile $\phi_2$. The text cannot contradict the decision because both use the same numbers.
+
+For visual evidence we use that the second half of $x_t$ is an average of patch tokens. Let $w_y$ be the mean patch feature of step $y$ in correct videos minus the mean over all steps. The map
+\begin{equation}
+E_{t,i}=\cos\!\big(p_{t,i}-\mu,\;w_y\big),
+\end{equation}
+with $\mu$ the global mean (features are standardized), shows which regions resemble normal executions of the step, in the spirit of class activation maps~\cite{zhou2016cam}. It shows association, not cause.

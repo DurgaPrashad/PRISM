@@ -13,13 +13,14 @@ C = Corpus("datasets", lambda k: np.load(f"{sys.argv[1]}/{k}.npy").astype(np.flo
 F, dev, _ = C.folds()
 allx = np.concatenate([C.rec[k]["x"] for f in F for k in f]); mu, sd = allx.mean(0), allx.std(0) + 1e-6
 base = M.PrismHead
-for name, kw, it in [("base", {}, 1200), ("short", {}, 400), ("drop.5", {"drop": .5}, 800), ("d64", {"d": 64, "drop": .4}, 800), ("win16", {"window": 16, "drop": .5}, 800)]:
+V = [("masked loss only", dict(center=False, clock=False), 500), ("+ causal centring", dict(clock=False), 500), ("+ clock", {}, 500), ("+ clock, 1000 it", {}, 1000), ("+ clock, d=64, drop .5", dict(d=64, drop=.5), 500)]
+for name, kw, it in V:
     X.PrismHead = lambda a, b, kw=kw: base(a, b, **kw)
     o = []
     for f in (0, 1):
-        tr = [k for i in range(5) if i not in (f, (f + 1) % 5) for k in F[i]]; V = F[(f + 1) % 5] + dev
-        R = X.infer(C, X.train(C, tr, mu, sd, it, f), mu, sd, V)
-        G = [np.where(C.rec[k]["y"] > 0, C.rec[k]["y"] - C.offset[C.rec[k]["task"]] + 1, 0) for k in V]
-        s = seg_metrics([R[k]["lp"].argmax(1) for k in V], G)
-        o.append([s["acc"], np.mean([C.tasks[R[k]["task"].argmax()] == C.rec[k]["task"] for k in V]) * 100])
+        tr = [k for i in range(5) if i not in (f, (f + 1) % 5) for k in F[i]]; W = F[(f + 1) % 5] + dev
+        R = X.infer(C, X.train(C, tr, mu, sd, it, f), mu, sd, W)
+        G = [np.where(C.rec[k]["y"] > 0, C.rec[k]["y"] - C.offset[C.rec[k]["task"]] + 1, 0) for k in W]
+        s = seg_metrics([R[k]["lp"].argmax(1) for k in W], G)
+        o.append([s["acc"], np.mean([C.tasks[R[k]["task"].argmax()] == C.rec[k]["task"] for k in W]) * 100])
     print(name, np.mean(o, 0).round(1), flush=True)

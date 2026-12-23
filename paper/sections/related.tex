@@ -1,0 +1,29 @@
+\section{Related Work}
+\para{Vision transformers for video.} ViT~\cite{dosovitskiy2021vit} treats an image as a sequence of patches. TimeSformer~\cite{bertasius2021timesformer} and ViViT~\cite{arnab2021vivit} extend it to video by factorizing attention over space and time. VideoMAE~\cite{tong2022videomae} pre-trains video transformers by masked reconstruction. EgoVLP~\cite{lin2022egovlp} trains a TimeSformer on egocentric video and narrations from Ego4D~\cite{grauman2022ego4d}. DINOv2~\cite{oquab2024dinov2} learns general image features without labels. We build on frozen DINOv2 features and model time separately, and we compare with EgoVLP.
+
+\para{Temporal action segmentation.} MS-TCN~\cite{farha2019mstcn} refines frame labels with temporal convolutions and FACT~\cite{lu2024fact} with frame-action attention. Online methods such as OadTR~\cite{wang2021oadtr} and MiniROAD~\cite{an2023miniroad} use only the past. G2Vid~\cite{dvornik2022g2vid} aligns a video with a flow graph by dynamic programming.
+
+\para{Procedural error detection.} Assembly101~\cite{sener2022assembly101} provides toy assemblies with mistakes, Epic-Tent~\cite{jang2019epictent} camping tents, HoloAssist~\cite{wang2023holoassist} assisted manipulation, and CaptainCook4D~\cite{peddi2024cc4d} cooking with annotated errors and task graphs. Ghoddoosian \etal~\cite{ghoddoosian2023ata} study unseen errors with weak supervision. PREGO~\cite{flaborea2024prego}, EgoPED~\cite{lee2024egoper} and GTG2Vid~\cite{lee2025gtg} learn from correct videos only. Table~\ref{tab:related} compares them with PRISM.
+
+\para{Explaining transformers.} Attention rollout~\cite{abnar2020rollout} follows attention through the layers. Class activation maps~\cite{zhou2016cam} and Grad-CAM~\cite{selvaraju2017gradcam} project class evidence onto the image. Such maps show association and do not prove what caused a decision.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lcccc}
+\toprule
+ & PREGO & EgoPED & GTG2Vid & PRISM\\
+\midrule
+Works online & \checkmark & -- & -- & \checkmark\\
+Trained on correct videos only & \checkmark & \checkmark & \checkmark & \checkmark\\
+Uses a task graph & -- & -- & \checkmark & \checkmark\\
+Appearance deviation & -- & \checkmark & \checkmark & \checkmark\\
+Names an error category & -- & -- & \checkmark & \checkmark\\
+States a reason & -- & -- & -- & \checkmark\\
+Calibrated false-alarm rate & -- & -- & -- & \checkmark\\
+\bottomrule
+\end{tabular}
+\caption{Existing systems and PRISM. GTG2Vid recognizes semantic error types. PRISM's categories are procedural: out of order, repeated, missing, deviating.}
+\label{tab:related}
+\end{table}
+
+\para{Research gap.} No existing method is at once causal, aware of the procedure, controlled in its false alarms and able to say why it raised one. PRISM targets this combination.

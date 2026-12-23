@@ -34,13 +34,22 @@ class CausalBlock(nn.Module):
 
 
 class PrismHead(nn.Module):
-    """x: (B,T,768) -> step logits, next-step logits, activity logits, embedding z."""
+    """x: (B,T,768) standardised features -> step logits, next-step logits, activity logits, embedding z.
 
-    def __init__(self, n_steps, n_tasks, d_in=768, d=128, layers=2, heads=4, window=64, drop=0.3):
+    Input features are shown twice: as they are, and centred by the running mean of the past
+    (causal centring removes the kitchen, which otherwise dominates the features). Two
+    elapsed-time channels are appended.
+    """
+
+    PRIOR = 15.0  # pseudo-count that keeps the running mean stable during the first frames
+
+    def __init__(self, n_steps, n_tasks, d_in=768, d=128, layers=2, heads=4, window=64, drop=0.4, center=True, clock=True):
         super().__init__()
         self.cfg = dict(n_steps=n_steps, n_tasks=n_tasks, d_in=d_in, d=d, layers=layers,
-                        heads=heads, window=window, drop=drop)
+                        heads=heads, window=window, drop=drop, center=center, clock=clock)
         self.inp = nn.Linear(d_in, d)
+        self.inp_c = nn.Linear(d_in, d) if center else None
+        self.time = nn.Linear(2, d) if clock else None
         self.idrop = nn.Dropout(drop)
         self.blocks = nn.ModuleList([CausalBlock(d, heads, window, drop) for _ in range(layers)])
         self.norm = nn.LayerNorm(d)
@@ -48,19 +57,39 @@ class PrismHead(nn.Module):
         self.next = nn.Linear(d, n_steps + 1)  # index 0 = end of procedure
         self.task = nn.Linear(d, n_tasks)
 
-    def forward(self, x):
+    @classmethod
+    def prepare(cls, x):
+        """Causal statistics of a whole video, computed before any training crop."""
+        t = torch.arange(1, x.shape[1] + 1, device=x.device, dtype=x.dtype).view(1, -1, 1)
+        m = torch.cumsum(x, 1) / (t + cls.PRIOR)
+        return x - m, torch.cat([t / 200, torch.log(t) / 5], -1).expand(x.shape[0], -1, -1)
+
+    def core(self, x, xc, t):
         h = self.inp(self.idrop(x))
+        if self.inp_c is not None:
+            h = h + self.inp_c(self.idrop(xc))
+        if self.time is not None:
+            h = h + self.time(t)
         for b in self.blocks:
             h = b(h)
         z = self.norm(h)
         return self.step(z), self.next(z), self.task(z), z
 
+    def forward(self, x):
+        return self.core(x, *self.prepare(x))
 
-def loss_fn(out, y, nxt, task, tmse=0.15):
+
+def loss_fn(out, y, nxt, task, mask, tmse=0.15):
+    """mask: (B, 1+S) True for background and the steps of the video's own recipe."""
     s, n, a, _ = out
-    ce = F.cross_entropy(s.flatten(0, 1), y.flatten(), label_smoothing=0.1)
-    lp = F.log_softmax(s, -1)
-    sm = (lp[:, 1:] - lp.detach()[:, :-1]).pow(2).clamp(max=16).mean()
-    nx = F.cross_entropy(n.flatten(0, 1), nxt.flatten(), label_smoothing=0.1)
+    s, n = (v.masked_fill(~mask[:, None], -30.0) for v in (s, n))
+
+    def ce(l, t):  # label smoothing only over the recipe's own classes
+        lp = F.log_softmax(l, -1)
+        k = mask.sum(-1).view(-1, 1)
+        return -(0.9 * lp.gather(-1, t[..., None])[..., 0] + 0.1 * (lp * mask[:, None]).sum(-1) / k).mean()
+
+    lp = F.log_softmax(s, -1) * mask[:, None]
+    sm = (lp[:, 1:] - lp.detach()[:, :-1]).pow(2).clamp(max=16).sum(-1).div(mask.sum(-1).view(-1, 1)).mean()
     ac = F.cross_entropy(a.flatten(0, 1), task[:, None].expand(-1, y.shape[1]).flatten())
-    return ce + tmse * sm + 0.5 * nx + 0.2 * ac
+    return ce(s, y) + tmse * sm + 0.5 * ce(n, nxt) + 0.2 * ac
