@@ -1,0 +1,9 @@
+\section{Limitations and Ethics}
+\para{Limitations.} (i)~Five recipes and about \NTrain{} training videos per fold are little data, and results vary between folds. (ii)~The recipe and its graph must be given. (iii)~Wrong actions that keep the correct order are barely detected. (iv)~The conformal guarantee assumes that calibration and test steps are exchangeable, which a new kitchen or person can break, and steps from one video are not independent. (v)~The encoder was not fine-tuned and one seed was used per fold. (vi)~All experiments concern cooking. Industrial, laboratory or clinical use is a goal and has not been tested.
+
+\para{Ethics.} A system that watches people at work can be misused for surveillance. PRISM processes video locally and stores nothing. Its alarms are often wrong, so they should inform the person who does the task and should not be used to judge that person. It must not be the only safeguard where errors can cause harm. The dataset authors report approval by an institutional review board~\cite{peddi2024cc4d}.
+
+\section{Conclusion and Future Work}
+We presented PRISM, which connects a Vision Transformer, a causal temporal transformer and a task graph into one explainable system for activity understanding and procedural error detection. Knowledge of the procedure is the most reliable source of evidence for mistakes, and calibration on correct videos gives alarms a defined meaning. The experiments also show what is missing: better step recognition would help more than a better error score. Future work will sample hands and objects more densely, fine-tune the encoder on egocentric video, learn task graphs from data, and evaluate on assembly tasks.
+
+\para{Code.} \url{https://github.com/DurgaPrashad/PRISM}

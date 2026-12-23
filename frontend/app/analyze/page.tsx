@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clock, useStore } from "@/components/store";
 import { isErr, Terms, Timeline } from "@/components/timeline";
-import { Card, Page } from "@/components/ui";
+import { Card, Page, Table } from "@/components/ui";
 import { Btn } from "@/lib/site";
 import type { Analysis } from "@/lib/types";
 
@@ -126,7 +126,7 @@ export default function Analyze() {
   };
   const seg = a && sel !== undefined ? a.segments[sel] : undefined;
   const cur = a && a.segments.find((s) => now >= s.start * DT && now < s.end * DT);
-  const flagged = a ? a.segments.filter(isErr).length + (busy ? 0 : a.missing.length) : 0;
+  const flagged = a ? a.segments.filter(isErr).length : 0;
   const lo = heat ? Math.min(...heat.map) : 0, hi = heat ? Math.max(...heat.map) : 1;
 
   return (
@@ -179,7 +179,11 @@ export default function Analyze() {
       </div>
       {a && <Card title="Procedure timeline" className="mt-6">
         <Timeline a={a} sel={sel} onSel={choose} now={now} />
-        {!busy && a.missing.length > 0 && <div className="mt-5 border-t border-line pt-4"><h3 className="font-semibold">Omitted steps</h3><ul className="mt-1 list-disc pl-5">{a.missing.map((m) => <li key={m}>{m}</li>)}</ul></div>}
+        {!busy && a.missing.length > 0 && <div className="mt-5 border-t border-line pt-4"><h3 className="font-semibold">Possibly omitted steps</h3><p className="text-sm text-muted">Not recognized anywhere in the video. Often the model missed them.</p><ul className="mt-1 list-disc pl-5">{a.missing.map((m) => <li key={m}>{m}</li>)}</ul></div>}
+      </Card>}
+      {a?.truth && <Card title="Human annotation of this recording" className="mt-6">
+        <p className="mb-3 text-muted">{Math.round((a.accuracy ?? 0) * 100)}% of the sampled frames carry the same label as the annotation.{a.truthMissing?.length ? ` Truly omitted: ${a.truthMissing.join("; ")}.` : " No step was omitted."}</p>
+        <Table head={["Step", "Errors marked by annotators", "Time"]} rows={a.truth.map((s) => [s.name, s.errors.join(", ") || "none", `${clock(s.start * DT)}–${clock(s.end * DT)}`])} />
       </Card>}
     </Page>
   );

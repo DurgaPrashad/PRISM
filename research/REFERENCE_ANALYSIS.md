@@ -27,9 +27,9 @@ Reported F1 with predicted recognition: 41.8 on Assembly101-O and 12.0 on Epic-t
 
 | Backbone | Input | Weights licence | Observation |
 |---|---|---|---|
-| VideoMAE ViT-S/B | 16-frame clips | CC BY-NC 4.0 (repository) | Clip encoder; about 10x the cost per time step of one ViT-S frame, not practical in a browser |
-| TimeSformer ViT-B | 8-frame clips | CC BY-NC 4.0 (repository) | 121 M parameters; evaluated here through published EgoVLP features |
-| **DINOv2 ViT-S/14** | single frames | Apache-2.0 | 22 M parameters, 24 MB in int8, permissive licence. **Selected** |
+| VideoMAE ViT-S/B | 16-frame clips | CC BY-NC 4.0 (repository) | ViT-B: 86 M parameters, 1469 ms per 2 s step on 4 vCPU. Selectable for feature extraction |
+| TimeSformer ViT-B | 8-frame clips | CC BY-NC 4.0 (repository) | 121 M parameters, 1771 ms per step. Selectable; evaluated here through published EgoVLP features |
+| **DINOv2 ViT-S/14** | single frames | Apache-2.0 | 22 M parameters, 60 ms per step, 24 MB in int8, permissive licence. **Selected** |
 
 DINOv2 sees single frames. Time is modelled by the causal transformer on top, a factorised design similar in spirit to ViViT model 2.
 
@@ -40,7 +40,7 @@ DINOv2 sees single frames. Time is modelled by the causal transformer on top, a 
 | aleflabo/PREGO | MIT | read only |
 | robert80203/EgoPER_official | no licence file | read only, method re-implemented from the paper |
 | robert80203/GTG2Vid | no licence file | read only |
-| MCG-NJU/VideoMAE | CC BY-NC 4.0 | not used |
+| MCG-NJU/VideoMAE | CC BY-NC 4.0 | code not used; weights optional, downloaded by the user |
 | facebookresearch/TimeSformer | CC BY-NC 4.0 | code not used |
 | CaptainCook4D/annotations | MIT | annotation JSON and task graphs redistributed in `datasets/` |
 | CaptainCook4D videos | Apache-2.0 (project page) | streamed, never redistributed |

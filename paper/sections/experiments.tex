@@ -1,0 +1,190 @@
+\section{Experiments}
+\subsection{Setup}
+\para{Dataset.} CaptainCook4D~\cite{peddi2024cc4d} contains 384 egocentric recordings (94.5 hours) of 24 recipes with step times, error annotations and task graphs. We use the five recipes chosen by GTG2Vid~\cite{lee2025gtg}: Microwave Egg Sandwich, Breakfast Burritos, Cucumber Raita, Ramen and Spiced Hot Chocolate. They comprise 39 correct and 48 erroneous recordings, 56 steps and \Frames{} sampled frames. Table~\ref{tab:data} lists related datasets.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{llrc}
+\toprule
+Dataset & Activity & Size & Used here\\
+\midrule
+CaptainCook4D~\cite{peddi2024cc4d} & cooking & 384 videos, 94.5 h & \checkmark\\
+EgoPER~\cite{lee2024egoper} & cooking & 386 videos, 28 h & --\\
+Assembly101-O~\cite{flaborea2024prego} & toy assembly & 190 training videos & --\\
+Epic-tent-O~\cite{flaborea2024prego} & tent assembly & 29 videos & --\\
+\bottomrule
+\end{tabular}
+\caption{Datasets with procedural errors. The others need a request to the authors or features that we could not obtain. We report no numbers for them.}
+\label{tab:data}
+\end{table}
+
+\para{Protocol.} Correct recordings form five folds, stratified by recipe. In each run three folds train the model (\NTrain{} videos on average), one calibrates and one is tested. Erroneous recordings are split once into 15 development and 33 test recordings. Development data select the decoder costs and the weights $\lambda$. No erroneous video is used to train the network or to set the alarm limit. We report means over the five runs, and standard deviations where space permits. They reflect the change of training data only.
+
+\para{Implementation.} The temporal transformer has $L=2$ layers, $d=128$, four heads and $W=64$ frames (128\,s), 0.48\,M parameters in total. It is trained for 500 steps with AdamW and a peak learning rate of $2\cdot10^{-3}$ on batches of eight crops. Training used CPUs only. Three choices were made on development videos (Table~\ref{tab:input}). First, the loss is restricted to the steps of the video's own recipe. Second, each feature is shown twice, as it is and after subtracting the running mean of the past. This \emph{causal centering} matters because the features otherwise describe the kitchen more than the action. Third, two channels carry the elapsed time.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Input to the temporal transformer & Step acc. & Activity acc.\\
+\midrule
+ViT features & 34.4 & 30.4\\
++ causal centering & 36.4 & 41.3\\
++ causal centering + elapsed time & \textbf{40.2} & \textbf{47.8}\\
+\bottomrule
+\end{tabular}
+\caption{Input ablation on development videos (\%), mean of two folds, frame-wise argmax. Not comparable with the test results below.}
+\label{tab:input}
+\end{table}
+
+\para{Metrics.} With true and false positives and negatives $TP,FP,FN,TN$,
+\begin{equation*}
+\mathrm{Prec}=\tfrac{TP}{TP+FP},\;\; \mathrm{Rec}=\tfrac{TP}{TP+FN},\;\; F_1=\tfrac{2\,\mathrm{Prec}\,\mathrm{Rec}}{\mathrm{Prec}+\mathrm{Rec}},
+\end{equation*}
+accuracy is $(TP{+}TN)/(TP{+}FP{+}FN{+}TN)$ and the false-positive rate is $FP/(FP+TN)$. AUROC is the probability that a random wrong step scores higher than a random correct one. AUPRC summarizes precision over all recall levels, and its chance level is the share of errors. For recognition we report frame accuracy, the segmental edit score, and F1@0.5, which counts a predicted segment as correct if its temporal intersection over union with an unused true segment of the same step is at least 0.5~\cite{farha2019mstcn}. As an illustration that is \emph{not} an experimental result: $TP=80$, $FP=10$, $FN=20$, $TN=90$ give a precision of 88.9\%, a recall of 80.0\%, an F1 of 84.2\% and an accuracy of 85.0\%.
+
+\para{Baselines.} The \emph{PREGO-style} baseline raises an alarm if a step differs from the most likely next step. The \emph{EgoPED-style} baseline thresholds the prototype distance per step at mean plus $\gamma$ standard deviations, with $\gamma$ tuned on development data. Both use our features and next-step head in place of the language model and the contrastive training of the originals. They test the decision rule, and they do not reproduce the published systems.
+
+\subsection{Is a Step Wrong?}
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{4}{c}{DINOv2 ViT-S} & \scriptsize EgoVLP\\
+\cmidrule(lr){2-5}
+Score & AUROC & AUPRC & Order & Wrong & AUROC\\
+\midrule
+\input{generated/det}
+\bottomrule
+\end{tabular}
+\caption{Error detection with known step boundaries (\%). \emph{Order} and \emph{Wrong}: AUROC for steps annotated only with order errors, and for steps with preparation, measurement, technique, timing or temperature errors. \Base\% of the test steps contain an error.}
+\label{tab:det}
+\end{table}
+We first give the true step boundaries, which isolates the error detector (Table~\ref{tab:det}, Fig.~\ref{fig:auroc}). PRISM reaches \DetAUC\% AUROC and \DetAP\% AUPRC. The decision rules of earlier work reach \DetPrego\% and \DetEgoped\%.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.95\linewidth]{result_auroc}
+\caption{AUROC for wrong against correct steps, known boundaries. Bars show the mean and whiskers the standard deviation over five folds.}
+\label{fig:auroc}
+\end{figure}
+
+\para{What contributes.} The graph carries most of the signal: alone it reaches \DetGraph\% AUROC, about the same as the full score. Prototypes alone reach \DetProto\% and surprise alone \DetSeq\%. Development data selected $\lambda=(\LamA,\LamB,\LamC)$ in every fold. The next-step term is therefore unused in the final score, and it serves only the explanation. The appearance term ranks steps within each graph outcome. This raises AUPRC from \DetGraphAP\% to \DetAP\%, and it is what allows a choice of operating point (Table~\ref{tab:conf}), which a binary rule cannot offer.
+
+\para{What does not work.} Order errors are separated with \DetOrder\% AUROC, wrong actions only with \DetExec\%. Even this second value is helped by the graph, because many wrong actions also violate the order. The appearance term alone reaches \DetExecProto\% on them, barely above chance. A frame every two seconds, described by a global feature, rarely shows a wrong amount or a wrong tool. This agrees with the low scores that supervised models obtain on this dataset~\cite{peddi2024cc4d}.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+\toprule
+Alarm rule & Prec. & Rec. & F1 & FPR, correct videos\\
+\midrule
+\input{generated/conf}
+\bottomrule
+\end{tabular}
+\caption{Alarms with known boundaries (\%). The last column is the share of steps in held-out correct videos that raise an alarm.}
+\label{tab:conf}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=.86\linewidth]{result_conformal}
+\caption{Calibration. The measured false-alarm rate on held-out correct videos against the allowed rate $\alpha$.}
+\label{fig:conf}
+\end{figure}
+\para{Calibration.} Table~\ref{tab:conf} and Fig.~\ref{fig:conf} show the conformal limit. At $\alpha=0.10$ and $0.20$, \ConfFPRa\% and \ConfFPR\% of the steps in unseen correct videos raise an alarm, close to the requested rates. The graph alone is very precise but misses about 60\% of the errors. Always raising an alarm gives a high F1 because errors are frequent in the test set, which is why F1 alone is misleading here.
+
+\subsection{Which Step Is It?}
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Correct videos} & \multicolumn{3}{c}{Videos with errors}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Decoder & F1@.5 & Acc & Edit & F1@.5 & Acc & Edit\\
+\midrule
+\input{generated/tas}
+\bottomrule
+\end{tabular}
+\caption{Step recognition on held-out videos (\%).}
+\label{tab:tas}
+\end{table}
+Table~\ref{tab:tas} reports recognition on complete videos. The beam filter raises F1@0.5 from \TASFArg\% to \TASFFin\% and the edit score from \TASEditArg\% to \TASEditFin\%, because it removes flicker. A hard graph constraint lowers accuracy on videos with errors, as expected. The soft constraint avoids this loss but does not improve on a filter without a graph, so its benefit lies in keeping errors visible and not in better recognition. Online output is less accurate than the end-of-video output (F1@0.5 \TASFOn\% against \TASFFin\%), which is the price of deciding immediately. EgoVLP, a TimeSformer trained on egocentric video, recognizes more frames (\TASAccEgo\% against \TASAccFin\%) but it is a clip-level model with 121\,M parameters. For orientation, GTG2Vid reports 36.1\% accuracy and 27.6\% F1@0.5 on the same five recipes with a different split, a stronger temporal model and full-video inference~\cite{lee2025gtg}. The protocols differ, so this is not a ranking.
+
+The activity, that is, the recipe, is recognized in \ActAcc\% of the videos (chance 20\%). All five recipes share kitchens and tools. The application therefore asks the user to select the procedure.
+
+\para{Unseen recipes.} We removed one recipe from training and described its steps only by the mean embedding of its few correct videos (Table~\ref{tab:loro}). On average the embedding of the temporal transformer transfers better than the raw ViT feature (\LoroZ\% against \LoroRaw\%) although it has never seen the recipe. The gain over the majority class (\LoroMaj\%) is small, however, and for Ramen all variants stay below it. Generalization to new procedures remains open.
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & & & \multicolumn{3}{c}{DINOv2 ViT-S} & \scriptsize EgoVLP\\
+\cmidrule(lr){4-6}
+Held-out recipe & Videos & Maj. & ViT & $z$ & $z$+graph & $z$\\
+\midrule
+\input{generated/loro}
+\bottomrule
+\end{tabular}
+\caption{Recipes never seen in training. \emph{Videos}: correct videos used to describe the steps. Frame accuracy (\%). \emph{Maj.}: always predicting the most frequent label.}
+\label{tab:loro}
+\end{table}
+
+\subsection{Fully Automatic Detection}
+When PRISM must find the steps itself, the frame-level AUROC falls to \EAUC\% and the AUPRC is \EAP\% at a base rate of \EBase\%. This is only slightly better than chance. Order events are found with an F1 of \OrF\%. Table~\ref{tab:om} shows omissions. Reporting every step that was not decoded finds most omissions but raises many false reports, because an unrecognized step looks like an omitted one. Requiring in addition that the best probability of the step in the whole video lies below a limit calibrated on correct videos trades recall for little precision.
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lccc}
+\toprule
+A step is reported as omitted if & Prec. & Rec. & F1\\
+\midrule
+\input{generated/omission}
+\bottomrule
+\end{tabular}
+\caption{Omitted steps, fully automatic (\%). \OmPrev\% of all recipe steps in the test videos are omitted.}
+\label{tab:om}
+\end{table}
+
+\para{Perfect recognition.} To see what the graph rules could achieve, we applied them to the annotated steps of all 384 recordings and 24 recipes (Table~\ref{tab:sym}). Omissions are then found with an F1 of \SymOm\%. The late-step rule raises the F1 for order errors from \SymEarly\% to \SymLate\%, and only \SymFA\% of the steps in correct recordings are flagged. The remaining order errors are deviations from the written recipe that violate no dependency.
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Rule & Prec. & Rec. & F1 & FPR, correct videos\\
+\midrule
+\input{generated/symbolic}
+\bottomrule
+\end{tabular}
+\caption{Order errors from annotated steps, 24 recipes, \SymEv{} steps (\%).}
+\label{tab:sym}
+\end{table}
+
+\subsection{Cost and Application}
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Vision Transformer & Input per step & Parameters & CPU time\\
+\midrule
+DINOv2 ViT-S/14, int8 (default) & 1 frame & 22.1\,M & 60\,ms\\
+TimeSformer-B & 8 frames & 121.3\,M & 1771\,ms\\
+VideoMAE-B & 16 frames & 86.2\,M & 1469\,ms\\
+\bottomrule
+\end{tabular}
+\caption{The three Vision Transformer backbones available in PRISM. Median time for one 2-second step on a 4-vCPU cloud machine. DINOv2 is quantized, the others run in 32-bit PyTorch.}
+\label{tab:vit}
+\end{table}
+Table~\ref{tab:vit} compares the available backbones. \begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Component & Parameters & Storage & CPU time per frame\\
+\midrule
+\input{generated/eff}
+\bottomrule
+\end{tabular}
+\caption{Cost of the deployed models, ONNX Runtime with \Threads{} CPU threads.}
+\label{tab:eff}
+\end{table}
+\begin{figure*}[t]
+\centering\includegraphics[width=.8\textwidth]{dashboard}
+\caption{The PRISM website after analyzing a test recording in the browser. Flagged steps are amber. The panel on the right states the reason for the selected step.}
+\label{fig:app}
+\end{figure*}
+One frame costs \Macs\,G multiply-accumulate operations and \LatEnc\,ms on \Threads{} CPU threads (Table~\ref{tab:eff}). As one frame covers two seconds, this is about \Rtf{} times faster than real time. The process uses \MemMB\,MB of memory. The website (Fig.~\ref{fig:app}) runs both models in the browser with WebAssembly. The video never leaves the user's device and no inference server is needed. A Python service offers the same analysis over HTTP. Both implementations share one test fixture and give the same decisions on it.

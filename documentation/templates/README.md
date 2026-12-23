@@ -40,8 +40,10 @@ PRISM (Procedural Recognition and Intelligent Step Monitoring) watches a video o
 | Question | PRISM | Compared with |
 |---|---|---|
 | Is this step wrong? (known boundaries, AUROC) | **{{DetAUC}}%** | next-step mismatch as in PREGO {{DetPrego}}%, prototype threshold as in EgoPED {{DetEgoped}}% |
-| of which order errors / execution errors | {{DetOrder}}% / {{DetExec}}% | chance 50% |
-| Is this moment wrong? (fully automatic, AUROC) | {{EAUC}}% | chance 50% |
+| the same, AUPRC | **{{DetAP}}%** | task graph alone {{DetGraphAP}}% (its AUROC, {{DetGraph}}%, equals the full score) |
+| of which order errors / wrong actions (AUROC) | {{DetOrder}}% / {{DetExec}}% | chance 50% |
+| False alarms on unseen correct videos, 20% allowed | {{ConfFPR}}% | |
+| Is this moment wrong? (fully automatic, AUROC) | {{EAUC}}% | chance 50%: fully automatic detection is not solved |
 | Which step is it? (frame accuracy, end of video) | {{TASAccFin}}% | EgoVLP features {{TASAccEgo}}% |
 | Omitted steps, all 24 recipes, known steps (F1) | {{SymOm}}% | |
 

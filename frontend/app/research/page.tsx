@@ -16,7 +16,7 @@ export default function Research() {
       <H>Data and protocol</H>
       <p className="max-w-3xl">87 recordings ({m.Frames} frames at one frame every 2 seconds) of five CaptainCook4D recipes: Microwave Egg Sandwich, Breakfast Burritos, Cucumber Raita, Ramen and Spiced Hot Chocolate. Training uses correct videos only, in {m.NFold} folds with separate calibration videos. Error recordings are split into 15 for choosing settings and 33 for testing. Numbers are means over the folds.</p>
       <H>Is a step wrong?</H>
-      <Table head={["Score", "AUROC %", "AUPRC %", "Order errors", "Execution errors"]} rows={r.det} bold={r.det.length - 1} />
+      <Table head={["Score", "AUROC %", "AUPRC %", "Order errors", "Wrong actions"]} rows={r.det} bold={r.det.length - 1} />
       <p className="mt-3 max-w-3xl text-sm text-muted">Step boundaries given. {m.Base}% of test steps contain an error, so a random score has 50% AUROC and about {m.Base}% AUPRC. The PREGO-style and EgoPED-style rows re-implement the decision rule of those papers on our features. They are not the authors&apos; published results.</p>
       <H>Which step is it?</H>
       <Table head={["Backbone and decoder", "Frame accuracy %", "Edit score", "F1@0.5"]} rows={r.tas} bold={r.tas.length - 1} />
@@ -24,8 +24,10 @@ export default function Research() {
       <Table head={["Part", "Parameters", "Size", "CPU time per frame"]} rows={r.eff} />
       <H>What the numbers mean</H>
       <ul className="max-w-3xl list-disc space-y-2 pl-5">
-        <li>Order knowledge does most of the work. With known steps, order errors are separated with {m.DetOrder}% AUROC, but execution errors only with {m.DetExec}%.</li>
-        <li>End to end, with predicted steps, frame-level AUROC falls to {m.EAUC}%. Step recognition is the bottleneck, as PREGO also reported.</li>
+        <li>Order knowledge does most of the work. Alone it reaches {m.DetGraph}% AUROC, as much as the full score. The appearance term raises AUPRC from {m.DetGraphAP}% to {m.DetAP}%.</li>
+        <li>End to end, with predicted steps, frame-level AUROC falls to {m.EAUC}%, only slightly better than chance. Step recognition is the bottleneck, as PREGO also reported.</li>
+        <li>Alarms are calibrated: with a requested false-alarm rate of 20%, {m.ConfFPR}% of the steps in unseen correct videos raise an alarm.</li>
+        <li>Possibly omitted steps are mostly steps the model failed to recognize. Only {m.OmAP}% of them are real omissions, and {m.OmAR}% of the real ones are found.</li>
         <li>With perfect step recognition on all 24 recipes, the graph rules find omitted steps with {m.SymOm}% F1 and order errors with {m.SymLate}% F1.</li>
       </ul>
     </Page>

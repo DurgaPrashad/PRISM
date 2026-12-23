@@ -12,4 +12,5 @@ export type Segment = {
 export type Analysis = {
   task: string; dt: number; frames: number; online: number[]; final: number[]; conf: number[]; segments: Segment[]; missing: string[];
   activity: { task: string; p: number }[]; next: { name: string; p: number }[]; tau: number; source: string; msPerFrame?: number;
+  truth?: { name: string; start: number; end: number; errors: string[] }[]; truthMissing?: string[]; accuracy?: number;
 };

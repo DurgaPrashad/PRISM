@@ -12,6 +12,7 @@ NAVY, STEEL, AMBER, GREY = "#0F2038", "#2F5D8C", "#E8A33D", "#A9B7C8"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "svg.fonttype": "path", "pdf.fonttype": 42})
 R = {n: json.load(open(f"results/{n}.json")) for n in ("dinov2", "egovlp")}
 SY, EF = json.load(open("results/symbolic24.json")), json.load(open("results/efficiency.json"))
+OM = json.load(open("results/omission_dinov2.json"))
 os.makedirs("paper/generated", exist_ok=True)
 D, G = R["dinov2"], R["egovlp"]
 
@@ -63,6 +64,8 @@ tab("symbolic", rows)
 rows = [[n, a, b, c] for n, a, b, c in EF["table"]]
 tab("eff", rows)
 
+rows = [[n] + [f"{100 * v:.1f}" for v in np.mean(OM[k], 0)] for k, n in (("decoded only", "Not decoded"), ("0.3", "Not decoded, peak below 30\\% limit"), ("0.2", "Not decoded, peak below 20\\% limit"), ("0.1", "Not decoded, peak below 10\\% limit"))]
+tab("omission", rows)
 nf = len(D["folds"])
 lam = np.mean([f["lambda"] for f in D["folds"]], 0)
 M.update(TASAccOn=ms(get(D, "seg", "all", "prism_online", "acc")), TASAccFin=ms(get(D, "seg", "all", "prism_final", "acc")), TASFFin=ms(get(D, "seg", "all", "prism_final", "f1_50")), TASFArg=ms(get(D, "seg", "all", "argmax", "f1_50")),
@@ -70,13 +73,15 @@ M.update(TASAccOn=ms(get(D, "seg", "all", "prism_online", "acc")), TASAccFin=ms(
          TASFHard=ms(get(D, "seg", "all", "hard_graph", "f1_50")), TASFOn=ms(get(D, "seg", "all", "prism_online", "f1_50")), TASFNo=ms(get(D, "seg", "all", "no_graph", "f1_50")),
          ActAcc=ms(get(D, "activity_acc"), 1, 100), ActAccEgo=ms(get(G, "activity_acc"), 1, 100), NextAcc=ms(get(D, "next_step_acc_normal"), 1, 100), NextAccEgo=ms(get(G, "next_step_acc_normal"), 1, 100),
          DetAUC=ms(get(D, "det", "prism", "auroc"), 1, 100), DetAUCsd=f"{np.std(get(D, 'det', 'prism', 'auroc')) * 100:.1f}", DetAP=ms(get(D, "det", "prism", "auprc"), 1, 100), DetPrego=ms(get(D, "det", "prego_style", "auroc"), 1, 100), DetEgoped=ms(get(D, "det", "egoped_style", "auroc"), 1, 100),
-         DetGraph=ms(get(D, "det", "transition", "auroc"), 1, 100), DetProto=ms(get(D, "det", "prototype", "auroc"), 1, 100), DetSeq=ms(get(D, "det", "sequence", "auroc"), 1, 100), DetOrder=ms(get(D, "det", "prism", "auroc_order"), 1, 100), DetExec=ms(get(D, "det", "prism", "auroc_exec"), 1, 100), DetExecProto=ms(get(D, "det", "prototype", "auroc_exec"), 1, 100),
+         DetGraph=ms(get(D, "det", "transition", "auroc"), 1, 100), DetGraphAP=ms(get(D, "det", "transition", "auprc"), 1, 100), DetProto=ms(get(D, "det", "prototype", "auroc"), 1, 100), DetSeq=ms(get(D, "det", "sequence", "auroc"), 1, 100), DetOrder=ms(get(D, "det", "prism", "auroc_order"), 1, 100), DetExec=ms(get(D, "det", "prism", "auroc_exec"), 1, 100), DetExecProto=ms(get(D, "det", "prototype", "auroc_exec"), 1, 100),
          DetUniform=ms(get(D, "det", "uniform", "auroc"), 1, 100), Base=ms(get(D, "base_rate"), 1, 100), NSeg=int(np.mean(get(D, "n_seg"))), NErr=int(np.mean(get(D, "n_err"))),
          LamA=f"{lam[0]:.2f}", LamB=f"{lam[1]:.2f}", LamC=f"{lam[2]:.2f}", EAUC=ms(get(D, "e2e", "auroc"), 1, 100), EAP=ms(get(D, "e2e", "auprc"), 1, 100), EBase=ms(get(D, "e2e", "base"), 1, 100), EP=ms(get(D, "e2e", "p"), 1, 100), ER=ms(get(D, "e2e", "r"), 1, 100), EF=ms(get(D, "e2e", "f1"), 1, 100),
-         OmP=ms(get(D, "omission")[:, 0], 1, 100), OmR=ms(get(D, "omission")[:, 1], 1, 100), OmF=ms(get(D, "omission")[:, 2], 1, 100), OrF=ms(get(D, "order")[:, 2], 1, 100), OrP=ms(get(D, "order")[:, 0], 1, 100), OrR=ms(get(D, "order")[:, 1], 1, 100),
+         OmF=ms(get(D, "omission")[:, 2], 1, 100), OrF=ms(get(D, "order")[:, 2], 1, 100), OrP=ms(get(D, "order")[:, 0], 1, 100), OrR=ms(get(D, "order")[:, 1], 1, 100),
          ConfF=ms(get(D, "conformal", "0.2", "f1"), 1, 100), ConfP=ms(get(D, "conformal", "0.2", "p"), 1, 100), ConfR=ms(get(D, "conformal", "0.2", "r"), 1, 100), ConfFPR=ms(get(D, "conformal", "0.2", "fpr_normal"), 1, 100), ConfFPRa=ms(get(D, "conformal", "0.1", "fpr_normal"), 1, 100),
          SymEarly=f"{100 * SY['order_step']['prerequisite only'][2]:.1f}", SymLate=f"{100 * SY['order_step']['prerequisite + late'][2]:.1f}", SymOm=f"{100 * SY['omission'][2]:.1f}", SymFA=f"{100 * SY['false_alarm_normal']['prerequisite + late']:.1f}", SymEv=SY["events"],
          LoroRaw=f"{L('raw_vit'):.1f}", LoroZ=f"{L('prism_z'):.1f}", LoroG=f"{L('prism_z+graph'):.1f}", LoroMaj=f"{np.mean([o['majority'] for o in D['loro'].values()]):.1f}", Frames=f"{D['frames']:,}", NFold=nf, NTrain=f"{np.mean(get(D, 'n_train')):.0f}")
+o1, o2 = np.mean(OM["decoded only"], 0) * 100, np.mean(OM["0.2"], 0) * 100
+M.update(OmAP=f"{o1[0]:.1f}", OmAR=f"{o1[1]:.1f}", OmAF=f"{o1[2]:.1f}", OmBP=f"{o2[0]:.1f}", OmBR=f"{o2[1]:.1f}", OmBF=f"{o2[2]:.1f}", OmPrev=f"{100 * np.mean(OM['prevalence']):.1f}")
 M.update(EF["macros"])
 open("paper/generated/macros.tex", "w").write("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in M.items()))
 json.dump(M, open("results/summary.json", "w"), indent=1)

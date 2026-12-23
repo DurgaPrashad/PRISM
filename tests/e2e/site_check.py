@@ -60,7 +60,7 @@ with sync_playwright() as p:
     if st.count():
         st.first.click(); pg.get_by_text("Amber regions look most like").wait_for(timeout=20000)
     pg.screenshot(path=f"{OUT}/desk_analyzed.png", full_page=True)
-    pg.get_by_role("link", name="Errors", exact=True).click(); pg.get_by_role("heading", name="Omitted steps").wait_for()
+    pg.get_by_role("link", name="Errors", exact=True).click(); pg.get_by_role("heading", name="Possibly omitted steps").wait_for()
     pg.get_by_role("link", name="Activity", exact=True).click(); pg.get_by_role("heading", name="Step transitions").wait_for()
     pg.screenshot(path=f"{OUT}/desk_activity_done.png", full_page=True)
     pg.set_viewport_size({"width": 390, "height": 844})
