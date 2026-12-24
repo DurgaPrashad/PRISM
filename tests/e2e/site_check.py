@@ -37,6 +37,9 @@ def h_model(h, g):
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox"])
     c = b.new_context(viewport={"width": 1360, "height": 900})
+    photos = os.environ.get("PRISM_PHOTOS")  # folder with local copies, for machines that cannot reach Unsplash
+    if photos:
+        c.route("https://images.unsplash.com/**", lambda r: r.fulfill(path=f"{photos}/{r.request.url.split('/')[3].split('?')[0]}.jpg", headers={"access-control-allow-origin": "*"}))
     if os.environ.get("PRISM_STUB"):
         body = stub()
         c.route("https://huggingface.co/**", lambda r: r.fulfill(body=body, headers={"access-control-allow-origin": "*"}) if r.request.url.endswith(".onnx") else r.abort())
@@ -60,9 +63,14 @@ with sync_playwright() as p:
     if st.count():
         st.first.click(); pg.get_by_text("Amber regions look most like").wait_for(timeout=20000)
     pg.screenshot(path=f"{OUT}/desk_analyzed.png", full_page=True)
-    pg.get_by_role("link", name="Errors", exact=True).click(); pg.get_by_role("heading", name="Possibly omitted steps").wait_for()
-    pg.get_by_role("link", name="Activity", exact=True).click(); pg.get_by_role("heading", name="Step transitions").wait_for()
+    pg.get_by_role("link", name="Mistakes", exact=True).click(); pg.get_by_role("heading", name="Possibly skipped steps").wait_for()
+    pg.screenshot(path=f"{OUT}/desk_errors_done.png", full_page=True)
+    pg.get_by_role("link", name="Steps", exact=True).click(); pg.get_by_role("heading", name="Step transitions").wait_for()
     pg.screenshot(path=f"{OUT}/desk_activity_done.png", full_page=True)
+    pg.goto(BASE + "/", wait_until="networkidle")
+    pg.get_by_role("button", name="Correct order", exact=True).click(); pg.get_by_text("Everything looks right").wait_for()
+    pg.get_by_role("button", name="Skip a step").click(); pg.get_by_text("Skipped: stir the egg").wait_for()
+    pg.get_by_test_id("file").set_input_files(CLIP); pg.wait_for_url("**/analyze"); assert pg.get_by_role("button", name="Analyze", exact=True).is_enabled()
     pg.set_viewport_size({"width": 390, "height": 844})
     for path in ("/", "/analyze", "/research"):
         pg.goto(BASE + path, wait_until="networkidle")

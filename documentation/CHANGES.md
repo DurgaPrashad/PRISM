@@ -42,3 +42,16 @@ Research paper source (LaTeX), presentation source, command guide (HTML), test r
 
 ## 7. Removed
 PDF and PowerPoint files are no longer stored in the repository. The scripts in `scripts/` and `presentation/` build them locally, and `.gitignore` excludes them.
+
+# Changes in version 1.2: website redesign
+
+| Change | Files |
+|---|---|
+| Home page explains the project in plain language: teach by showing, free video check, four steps, an interactive order demo, use for people and robots, future smart glasses (marked as not built) and measured results | `frontend/app/page.tsx`, `frontend/components/demo.tsx`, `frontend/components/free-check.tsx` |
+| Video check in three steps with drag and drop, the plain-language result first and scores under "Technical details". `/analyze?example=<id>` opens a stored example | `frontend/app/analyze/page.tsx`, `frontend/components/drop.tsx` |
+| Clear message when no step was recognized, instead of listing every step as skipped | `frontend/app/analyze/page.tsx` |
+| Steps and mistakes reports linked by tabs | `frontend/app/activity/`, `frontend/app/errors/` |
+| Technical detail collected on the research page: problem, architecture, method, data, results, limits | `frontend/app/research/page.tsx` |
+| New colours, type and responsive layout. Photos from Unsplash, credited in the footer | `frontend/app/globals.css`, `frontend/lib/site.ts`, `NOTICE.md` |
+
+The models, thresholds and results are unchanged.

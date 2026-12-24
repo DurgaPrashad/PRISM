@@ -7,6 +7,8 @@
 | DINOv2 ViT-S/14 weights (downloaded at run time) | Meta AI, ONNX conversion by Xenova | Apache-2.0 |
 | ONNX Runtime Web | Microsoft | MIT |
 | IBM Plex fonts | IBM | OFL-1.1 |
+| Space Grotesk font | Florian Karsten | OFL-1.1 |
+| Website photos, loaded from images.unsplash.com and not stored here: Gabriele Malaspina, Katja Ano, Joanna Stołowicz, Sincerely Media, Brecht Corbeel, Quang Tri Nguyen | Unsplash | Unsplash License |
 
 PREGO, EgoPER, GTG2Vid, VideoMAE and TimeSformer were studied. None of their code is included.
 
