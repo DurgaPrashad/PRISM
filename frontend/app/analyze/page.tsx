@@ -118,6 +118,8 @@ export default function Analyze() {
   };
   const choose = async (i: number) => {
     setSel(i); setHeat(null);
+    const wide = matchMedia("(min-width: 1024px)").matches; // the reason sits beside the video on wide screens
+    requestAnimationFrame(() => document.getElementById(wide ? "player" : "why")?.scrollIntoView({ block: "start" }));
     const s = a!.segments[i], f = Math.floor((s.start + s.end) / 2);
     if (v.current && !busy) {
       v.current.pause(); v.current.currentTime = f * DT;
@@ -132,6 +134,10 @@ export default function Analyze() {
   const n = flagged + (a && !busy ? a.missing.length : 0);
   const none = !!a && !busy && !a.segments.length;
   const step = (k: number, t: string) => <h2 className="flex items-center gap-3 text-xl font-medium"><span className="grid size-8 place-items-center rounded-lg bg-navy font-display text-base text-white">{k}</span>{t}</h2>;
+
+  const examples = samples.length > 0 && <Card title={a ? "Try another recording" : "Or try a real recording"} className={a ? "mt-6" : ""}>
+            <ul className="divide-y divide-line">{samples.map((s) => <li key={s.id} className="flex items-center justify-between gap-4 py-3"><span className="min-w-0"><b className="font-medium">{s.task}</b><span className="block text-[15px] text-muted">{s.note}</span></span><button disabled={busy} className={`${Btn} shrink-0 border border-line bg-white hover:bg-violet/40`} onClick={() => example(s)}>Open</button></li>)}</ul>
+            <p className="mt-2 text-sm text-muted">From CaptainCook4D test recordings, Apache License 2.0.</p></Card>;
 
   return (
     <Page title="Check a video" lead="Free, with no account. The AI runs on your own device, so your video is never uploaded.">
@@ -148,7 +154,7 @@ export default function Analyze() {
           <Card>
             {step(2, "Add the video")}
             {!video && !busy && <Drop onFile={pick} className="mt-4 min-h-56 p-6"><b className="block font-display text-xl font-medium">Drop a video here</b><span className="mt-1 block text-muted">or click to choose one, up to 300 MB</span></Drop>}
-            <div className={`relative mt-4 aspect-video overflow-hidden rounded-xl bg-navy ${video || busy ? "" : "hidden"}`}>
+            <div id="player" className={`relative mt-4 scroll-mt-28 aspect-video overflow-hidden rounded-xl bg-navy ${video || busy ? "" : "hidden"}`}>
               <video ref={v} src={video ?? undefined} crossOrigin="anonymous" controls={!!video && !busy} playsInline muted preload="auto" className="h-full w-full object-contain" onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)} onError={() => video && setErr("This video could not be loaded. Check the connection or try another file.")} />
               {heat && <div className="pointer-events-none absolute inset-0 grid" style={{ gridTemplateColumns: "repeat(16,1fr)", gridTemplateRows: "repeat(16,1fr)" }}>{heat.map.map((q, i) => <span key={i} style={{ background: `rgba(242,163,58,${Math.max(0, (q - lo) / (hi - lo) - 0.35) * 0.95})` }} />)}</div>}
             </div>
@@ -163,9 +169,7 @@ export default function Analyze() {
               <button className={`${Btn} border border-line bg-white hover:bg-paper`} disabled={busy} onClick={webcam}>Use camera</button>
             </div>
           </Card>
-          {samples.length > 0 && <Card title="Or try a real recording">
-            <ul className="divide-y divide-line">{samples.map((s) => <li key={s.id} className="flex items-center justify-between gap-4 py-3"><span className="min-w-0"><b className="font-medium">{s.task}</b><span className="block text-[15px] text-muted">{s.note}</span></span><button disabled={busy} className={`${Btn} shrink-0 border border-line bg-white hover:bg-violet/40`} onClick={() => example(s)}>Open</button></li>)}</ul>
-            <p className="mt-2 text-sm text-muted">From CaptainCook4D test recordings, Apache License 2.0.</p></Card>}
+          {!a && examples}
         </div>
         <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <section aria-live="polite" className={`rounded-2xl p-6 ${a ? (n ? "bg-amber text-navy" : "bg-steel text-white") : "border border-line bg-white"}`}>
@@ -181,16 +185,17 @@ export default function Analyze() {
               <div><dt className="text-[15px] text-muted">Expected next, after the watched part</dt><dd className="font-medium">{a.next[0] && !none ? `${a.next[0].name} (${Math.round(a.next[0].p * 100)}%)` : "Not clear yet"}</dd></div>
             </dl>
           </Card>}
-          {a && <Card title="Why?">
+          {a && <div id="why" className="scroll-mt-24"><Card title="Why?">
             {seg ? <div className="space-y-4">
-              <p className="text-lg"><b className="font-semibold">{seg.category}.</b> {seg.explanation}</p>
+              <p className="text-lg"><b className="font-semibold">{seg.category}.</b> {isErr(seg) ? seg.explanation : "This step looks like the correct videos the AI learned from."}</p>
               <details className="rounded-lg bg-paper px-4 py-3"><summary className="cursor-pointer font-medium">Technical details</summary>
                 <dl className="my-4 grid grid-cols-[100px_1fr] gap-y-1.5 text-[15px]"><dt className="text-muted">Recognized</dt><dd>{seg.name}</dd><dt className="text-muted">Expected</dt><dd>{seg.expected}</dd><dt className="text-muted">Confidence</dt><dd>{Math.round(seg.confidence * 100)}%</dd><dt className="text-muted">Score</dt><dd>{seg.score.toFixed(2)} (limit {a.tau.toFixed(2)}). A broken order raises an alert on its own.</dd></dl>
+                {!isErr(seg) && <p className="mb-4 text-[15px]">{seg.explanation}</p>}
                 <Terms s={seg} lambda={lambda} />
                 {!live && <p className="mt-3 text-sm text-muted">Visual evidence is available after pressing Analyze.</p>}
               </details>
             </div> : <p className="text-muted">Click a step in the timeline to jump to it and read the reason.</p>}
-          </Card>}
+          </Card></div>}
         </div>
       </div>
       {a && <Card title="Procedure timeline" className="mt-6">
@@ -202,6 +207,7 @@ export default function Analyze() {
         <p className="mb-3 text-muted">The AI gave the right label to {Math.round((a.accuracy ?? 0) * 100)}% of the moments it looked at.{a.truthMissing?.length ? ` Truly skipped: ${a.truthMissing.join("; ")}.` : " No step was skipped."}</p>
         <Table head={["Step", "Mistakes marked by people", "Time"]} rows={a.truth.map((s) => [s.name, s.errors.join(", ") || "none", `${clock(s.start * DT)}–${clock(s.end * DT)}`])} />
       </Card>}
+      {a && examples}
     </Page>
   );
 }
