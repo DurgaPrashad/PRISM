@@ -9,7 +9,7 @@ PRISM (Procedural Recognition and Intelligent Step Monitoring) watches a video o
 - **Live application:** https://prism-vit.vercel.app
 - **Installation and commands:** [INSTALLATION.md](INSTALLATION.md)
 
-![Dashboard](assets/screenshots/dashboard.png)
+![PRISM website](assets/screenshots/website.jpg)
 
 ## What it implements
 
