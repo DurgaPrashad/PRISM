@@ -33,7 +33,7 @@ export function Photo({ name, alt, className = "", sizes = "100vw", eager }: { n
   return <img src={u(1200)} srcSet={[480, 800, 1200, 1800].map((w) => `${u(w)} ${w}w`).join(", ")} sizes={sizes} alt={alt} crossOrigin="anonymous" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} className={`object-cover ${className}`} />;
 }
 
-const NAV = [["/analyze", "Check a video"], ["/#how", "How it works"], ["/#future", "Future"], ["/research", "Research"], ["/about", "About"]];
+const NAV = [["/analyze", "Check a video"], ["/#how", "How it works"], ["/#future", "Future"], ["/research", "Research"], ["/rsi", "RSI"], ["/about", "About"]];
 export function Header() {
   const p = usePathname();
   const [open, setOpen] = useState(false);
@@ -59,7 +59,7 @@ export function Header() {
 }
 
 export function Footer() {
-  const home = usePathname() === "/";
+  const home = ["/", "/rsi"].includes(usePathname());
   const col = (t: string, L: [string, string][]) => <div><h2 className="font-semibold text-white">{t}</h2><ul className="mt-3 space-y-2">{L.map(([h, x]) => <li key={h}><Link href={h} className="text-white/75 hover:text-white">{x}</Link></li>)}</ul></div>;
   return (
     <footer className={`text-[15px] text-white/75 ${home ? "bg-[#0B0838]" : "mt-24 bg-navy"}`}>
@@ -67,7 +67,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr]">
           <div><p className="flex items-center gap-2.5 font-display text-2xl font-semibold text-white"><Mark />PRISM</p><p className="mt-4 max-w-sm">{TOPIC}.</p><p className="mt-3 max-w-sm">A research prototype, not a safety device.</p></div>
           {col("Use it", [["/analyze", "Check a video"], ["/activity", "Steps report"], ["/errors", "Mistakes report"]])}
-          {col("Understand it", [["/#how", "How it works"], ["/research", "Research"], ["/about", "About and limits"], [REPO, "Source code"]])}
+          {col("Understand it", [["/#how", "How it works"], ["/research", "Research"], ["/rsi", "Self-improving AI (RSI)"], ["/about", "About and limits"], [REPO, "Source code"]])}
         </div>
         <p className="mt-12 border-t border-white/15 pt-5 text-sm">Photos from Unsplash: {Object.values(PHOTOS).map((f, i) => <span key={f.id}>{i ? ", " : ""}<a className="underline decoration-white/30 hover:text-white" href={`https://unsplash.com/photos/${f.page}`}>{f.by}</a></span>)}.</p>
       </div>

@@ -55,3 +55,12 @@ PDF and PowerPoint files are no longer stored in the repository. The scripts in 
 | New colours, type and responsive layout. Photos from Unsplash, credited in the footer | `frontend/app/globals.css`, `frontend/lib/site.ts`, `NOTICE.md` |
 
 The models, thresholds and results are unchanged.
+
+# Changes in version 1.3: RSI page
+
+| Change | Files |
+|---|---|
+| New page `/rsi` on planned recursive self-improvement: security rules, human approval of every update, how AI learns from AI, four research proposals with tests, related work and build plan. Marked as research that is not running yet | `frontend/app/rsi/page.tsx` |
+| Two interactive examples of the planned rules (update approval, and speed limited by human control), with tests. They do not train a model | `frontend/lib/rsi.ts`, `frontend/lib/rsi.test.ts`, `frontend/components/rsi-demo.tsx` |
+
+The models, thresholds and results are unchanged.

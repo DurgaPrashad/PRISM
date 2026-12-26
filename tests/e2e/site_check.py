@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg, errs = c.new_page(), []
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    for path in ("/", "/activity", "/errors", "/research", "/about", "/analyze"):
+    for path in ("/", "/activity", "/errors", "/research", "/rsi", "/about", "/analyze"):
         r = pg.goto(BASE + path, wait_until="networkidle"); assert r.status == 200, path
         assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"overflow {path}"
         pg.screenshot(path=f"{OUT}/desk{path.replace('/', '_')}.png", full_page=True)
@@ -72,7 +72,7 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="Skip a step").click(); pg.get_by_text("Skipped: stir the egg").wait_for()
     pg.get_by_test_id("file").set_input_files(CLIP); pg.wait_for_url("**/analyze"); assert pg.get_by_role("button", name="Analyze", exact=True).is_enabled()
     pg.set_viewport_size({"width": 390, "height": 844})
-    for path in ("/", "/analyze", "/research"):
+    for path in ("/", "/analyze", "/research", "/rsi"):
         pg.goto(BASE + path, wait_until="networkidle")
         w = pg.evaluate("[document.documentElement.scrollWidth, innerWidth]"); assert w[0] <= w[1], (path, w)
         pg.screenshot(path=f"{OUT}/mob{path.replace('/', '_')}.png", full_page=True)
